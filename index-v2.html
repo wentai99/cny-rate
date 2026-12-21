@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>人民幣 CNY 真實匯率看板</title>
+
+  <!-- iOS / iPadOS 主畫面 Web App 支援 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="人民幣匯率" />
+  <meta name="theme-color" content="#141518" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23202227'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23f59e0b' fill-opacity='0.18' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='32' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-weight='800' fill='%23fbbf24'%3E%C2%A5%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23181a1f'/%3E%3Ccircle cx='90' cy='90' r='58' fill='%23f59e0b' fill-opacity='0.18' stroke='%23f59e0b' stroke-width='6'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-size='86' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-weight='800' fill='%23fbbf24'%3E%C2%A5%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #121316;
+      --bg-elevated: #1c1e23;
+      --card: #22242a;
+      --card-hover: #292c34;
+      --input-bg: #17181c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f4f6;
+      --text-secondary: #a1a7b3;
+      --text-muted: #707786;
+      --buy: #56a8ff;
+      --buy-soft: rgba(86, 168, 255, 0.14);
+      --sell: #ffa163;
+      --sell-soft: rgba(255, 161, 99, 0.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --green-border: rgba(52, 211, 153, 0.35);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --warn: #fb923c;
+      --warn-soft: rgba(251, 146, 60, 0.16);
+      --warn-border: rgba(251, 146, 60, 0.4);
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    body {
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      background: linear-gradient(180deg, #212329 0%, #1b1d22 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 240px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .brand-info h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-secondary);
+    }
+
+    .status-pill.connected {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #6ee7b7;
+    }
+
+    .status-pill.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: #fdba74;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-pill.connected .status-dot {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+    }
+
+    .status-pill.warn .status-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+    }
+
+    .updated-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #2b2e36;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #363a44; border-color: rgba(255, 255, 255, 0.22); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--input-bg);
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .spin {
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      background: #1c1e23;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      gap: 4px;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .segmented::-webkit-scrollbar { display: none; }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: #333742;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-switch .seg-btn.active {
+      background: linear-gradient(135deg, #2e3440, #3b4252);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Cards & Sections */
+    .tab-panel { display: none; flex-direction: column; gap: 16px; }
+    .tab-panel.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .card-footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Hero Spot Card */
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    .rate-box {
+      padding: 10px 6px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 0, 0, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .rate-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .rate-value {
+      font-size: clamp(28px, 4.2vw, 38px);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .rate-value.buy { color: var(--buy); }
+    .rate-value.sell { color: var(--sell); }
+    .rate-value.mid { color: var(--text); font-size: clamp(22px, 3vw, 28px); }
+
+    .rate-delta {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+      color: var(--text-muted);
+      min-height: 19px;
+    }
+    .delta-down { color: var(--green); } /* 台幣買匯：匯率下降為綠 */
+    .delta-up { color: var(--red); }     /* 台幣買匯：匯率上升為紅 */
+
+    /* Best summary strip on overview */
+    .best-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .best-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .best-mini:hover { background: var(--card-hover); border-color: var(--border-strong); }
+
+    .best-mini-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+    .best-mini-tag.sell-best { background: var(--sell-soft); color: var(--sell); }
+    .best-mini-tag.buy-best { background: var(--buy-soft); color: var(--buy); }
+
+    .best-mini-bank { font-weight: 700; font-size: 15px; }
+    .best-mini-sub { font-size: 12px; color: var(--text-secondary); }
+    .best-mini-rate { font-size: 22px; font-weight: 800; }
+
+    /* Trend Chart */
+    .range-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .range-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .range-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .range-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-item {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+    .stat-val { font-size: 16px; font-weight: 700; }
+    .stat-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background: #17191e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-empty {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 10px;
+      color: var(--text-secondary);
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(20, 22, 27, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      min-width: 148px;
+      z-index: 10;
+      display: none;
+    }
+
+    .chart-tooltip-date {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 3px;
+    }
+
+    .chart-tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    /* Common Currencies */
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fx-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fx-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fx-flag { font-size: 24px; line-height: 1; }
+    .fx-name { font-weight: 700; font-size: 15px; }
+    .fx-code { font-size: 12px; color: var(--text-muted); margin-left: 4px; font-weight: 600; }
+
+    .fx-prices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fx-price-label { font-size: 11.5px; color: var(--text-muted); }
+    .fx-price-val { font-size: 18px; font-weight: 700; }
+
+    /* Banks Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      min-width: 190px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px; /* >=16px 防止 iOS 自動縮放 */
+      padding: 9px 14px 9px 36px;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--accent); }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    select.control-select {
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 14px;
+      outline: none;
+      max-width: 100%;
+    }
+
+    .toggle-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .toggle-chip.on {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+    }
+
+    .chip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .toggle-chip.on .chip-dot { background: #60a5fa; }
+
+    /* Bank Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-sm);
+    }
+
+    table.bank-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    .bank-table th {
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .bank-table th.num, .bank-table td.num { text-align: right; }
+    .bank-table th.sortable { cursor: pointer; }
+    .bank-table th.sortable:hover { color: var(--text); }
+
+    .bank-row {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .bank-row:hover { background: rgba(255, 255, 255, 0.035); }
+    .bank-row.bot-row { background: rgba(59, 130, 246, 0.06); }
+    .bank-row.outlier-row { background: rgba(251, 146, 60, 0.05); }
+
+    .bank-table td {
+      padding: 13px 12px;
+      vertical-align: middle;
+    }
+
+    .bank-cell {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .bank-name { font-weight: 700; font-size: 15px; }
+    .bank-code { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-bot { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+    .badge-findrate { background: rgba(96, 165, 250, 0.16); color: #93c5fd; border-color: rgba(96, 165, 250, 0.3); }
+    .badge-base { background: rgba(156, 163, 175, 0.14); color: #d1d5db; border-color: rgba(156, 163, 175, 0.25); }
+    .badge-outlier { background: rgba(251, 146, 60, 0.18); color: #fdba74; border-color: rgba(251, 146, 60, 0.45); }
+    .badge-best-buy { background: var(--buy-soft); color: #93c5fd; border-color: rgba(86, 168, 255, 0.4); }
+    .badge-best-sell { background: var(--sell-soft); color: #fdba74; border-color: rgba(255, 161, 99, 0.4); }
+
+    .cell-rate { font-size: 16.5px; font-weight: 700; }
+    .cell-rate.buy { color: var(--buy); }
+    .cell-rate.sell { color: var(--sell); }
+    .cell-rate.muted { color: var(--text-muted); font-size: 13px; font-weight: 500; }
+
+    .cell-mid { font-weight: 700; font-size: 15px; color: var(--text); }
+    .cell-time { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .detail-row td {
+      background: #181a20;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .detail-item-label { font-size: 12px; color: var(--text-muted); }
+    .detail-item-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(59, 130, 246, 0.1);
+      white-space: nowrap;
+    }
+    .ext-link:hover { background: rgba(59, 130, 246, 0.2); }
+
+    /* Calculator */
+    .calc-controls {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .amount-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 10px 14px;
+      outline: none;
+    }
+    .amount-input:focus { border-color: var(--accent); }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .notice-bar {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .notice-bar.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: #fdba74;
+    }
+    .notice-bar.ok {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #6ee7b7;
+    }
+
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .top3-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .top3-card.rank-1 {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.09) 0%, #1c1e23 70%);
+    }
+
+    .rank-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .top3-card:not(.rank-1) .rank-badge { color: var(--text-secondary); }
+
+    .top3-bank { font-size: 16px; font-weight: 800; }
+    .top3-result { font-size: 24px; font-weight: 800; color: var(--text); }
+    .top3-meta { font-size: 12.5px; color: var(--text-secondary); }
+    .top3-save { font-size: 12.5px; font-weight: 700; color: var(--green); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #202228;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .modal-sub { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+
+    .close-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 24px;
+      line-height: 1;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .close-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+    .url-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px; /* 避免 iOS 縮放 */
+      padding: 10px 12px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .url-input:focus { border-color: var(--accent); }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .diag-item {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .diag-label { color: var(--text-muted); }
+    .diag-val { font-weight: 700; margin-top: 2px; color: var(--text); word-break: break-all; }
+
+    details.gas-details {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+    details.gas-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    details.gas-details summary::-webkit-details-marker { display: none; }
+
+    pre.code-box {
+      background: #0f1115;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      max-height: 240px;
+      margin: 10px 0 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(28, 30, 36, 0.96);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footnote {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .rate-grid { grid-template-columns: 1fr 1fr; }
+      .rate-grid .rate-box.mid-box { grid-column: span 2; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fx-grid { grid-template-columns: 1fr; }
+      .best-strip { grid-template-columns: 1fr; }
+      .top3-grid { grid-template-columns: 1fr; }
+      .calc-controls { grid-template-columns: 1fr; }
+      .header-actions { justify-content: flex-start; width: 100%; }
+    }
+
+    @media (max-width: 520px) {
+      .header { padding: 14px 16px; }
+      .card { padding: 14px 16px; }
+      .brand-info h1 { font-size: 19px; }
+      .seg-btn { padding: 7px 13px; font-size: 13.5px; }
+      .chart-wrap { height: 250px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">¥</div>
+        <div class="brand-info">
+          <h1>人民幣 CNY 真實匯率看板</h1>
+          <div class="status-row">
+            <span id="statusPill" class="status-pill warn">
+              <span class="status-dot"></span>
+              <span id="statusText">基準模式：待連線 GAS 即時更新</span>
+            </span>
+          </div>
+          <div id="updatedText" class="updated-text tabular">基準日期：2026/12/21（臺灣銀行官網與截圖基準）</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="countdownBtn" class="btn btn-ghost tabular" type="button" title="點擊暫停或恢復每小時自動更新">
+          ⏱ 自動更新：<span id="countdownText">60:00</span>
+        </button>
+        <button id="refreshBtn" class="btn" type="button">
+          <span id="refreshIcon">↻</span> 立即更新
+        </button>
+        <button id="importCsvBtn" class="btn" type="button">匯入台銀 CSV</button>
+        <input id="csvFileInput" type="file" accept=".csv,.txt,text/csv" hidden />
+        <button id="openSettingsBtn" class="btn btn-primary" type="button">⚙️ 設定 API (GAS)</button>
+      </div>
+    </header>
+
+    <!-- Tabs + Mode Switch -->
+    <div class="controls-bar">
+      <nav class="segmented" aria-label="功能分頁">
+        <button class="seg-btn" data-tab="overview" type="button">總覽與走勢</button>
+        <button class="seg-btn active" data-tab="banks" type="button">全部銀行牌價</button>
+        <button class="seg-btn" data-tab="calc" type="button">最佳換匯試算</button>
+      </nav>
+
+      <div class="segmented mode-switch" role="group" aria-label="匯率類型">
+        <button class="seg-btn" data-mode="cash" type="button">現金匯率</button>
+        <button class="seg-btn active" data-mode="spot" type="button">即期匯率</button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Overview & Trend -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">即時牌價 <span id="heroModeBadge" class="badge badge-findrate">即期匯率</span></h2>
+            <div id="heroSubtitle" class="card-subtitle">來源：臺灣銀行 (004)</div>
+          </div>
+          <button id="gotoBanksBtn" class="btn btn-ghost" type="button">查看全部銀行 →</button>
+        </div>
+
+        <div class="rate-grid">
+          <div class="rate-box">
+            <div class="rate-label">銀行買入價（換回台幣）</div>
+            <div id="heroBuy" class="rate-value buy tabular">—</div>
+            <div id="heroBuyDelta" class="rate-delta tabular">—</div>
+          </div>
+          <div class="rate-box">
+            <div class="rate-label">銀行賣出價（買人民幣）</div>
+            <div id="heroSell" class="rate-value sell tabular">—</div>
+            <div id="heroSellDelta" class="rate-delta tabular">—</div>
+          </div>
+          <div class="rate-box mid-box">
+            <div class="rate-label">中間價 / 買賣價差</div>
+            <div id="heroMid" class="rate-value mid tabular">—</div>
+            <div id="heroSpread" class="rate-delta tabular">價差 —</div>
+          </div>
+        </div>
+
+        <div class="card-footer-meta tabular">
+          <span id="heroSourceFooter">資料來源：臺灣銀行官網基準（2026/12/21）</span>
+          <span id="heroTimeFooter">尚未連線 GAS 即時更新</span>
+        </div>
+      </div>
+
+      <!-- Quick Best Banks Strip -->
+      <div id="bestStrip" class="best-strip"></div>
+
+      <!-- Trend Chart Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">歷史走勢圖</h2>
+            <div id="chartSubtitle" class="card-subtitle">支援 7 天～10 年真實歷史資料（零模擬曲線）</div>
+          </div>
+          <div id="chartLegend" class="legend-row"></div>
+        </div>
+
+        <div class="range-group" role="group" aria-label="時間區間">
+          <button class="range-btn" data-range="7" type="button">7天</button>
+          <button class="range-btn" data-range="30" type="button">1個月</button>
+          <button class="range-btn" data-range="90" type="button">3個月</button>
+          <button class="range-btn" data-range="180" type="button">6個月</button>
+          <button class="range-btn" data-range="365" type="button">1年</button>
+          <button class="range-btn" data-range="1095" type="button">3年</button>
+          <button class="range-btn" data-range="1825" type="button">5年</button>
+          <button class="range-btn" data-range="3650" type="button">10年</button>
+        </div>
+
+        <div id="statsGrid" class="stats-grid">
+          <div class="stat-item"><div class="stat-label">區間最高</div><div class="stat-val tabular" id="statHigh">—</div><div class="stat-sub tabular" id="statHighDate"></div></div>
+          <div class="stat-item"><div class="stat-label">區間最低</div><div class="stat-val tabular" id="statLow">—</div><div class="stat-sub tabular" id="statLowDate"></div></div>
+          <div class="stat-item"><div class="stat-label">區間平均</div><div class="stat-val tabular" id="statAvg">—</div><div class="stat-sub tabular" id="statCount"></div></div>
+          <div class="stat-item"><div class="stat-label">區間漲跌</div><div class="stat-val tabular" id="statChange">—</div><div class="stat-sub tabular" id="statPct"></div></div>
+        </div>
+
+        <div id="chartWrap" class="chart-wrap">
+          <div id="chartTooltip" class="chart-tooltip"></div>
+        </div>
+
+        <div class="footnote" id="chartFootnote">
+          提示：於圖表上滑動滑鼠或用手指觸控拖曳，可檢視各日期的精確匯率數值。短期（7天～6個月）優先採用台灣銀行每日歷史；缺乏台銀歷史時改採 Yahoo Finance 真實 CNY/TWD 市場參考價。
+        </div>
+      </div>
+
+      <!-- Common Currencies -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">常用幣別（臺灣銀行）</h2>
+            <div id="fxSubtitle" class="card-subtitle">同步隨「現金 / 即期」模式切換</div>
+          </div>
+        </div>
+        <div id="fxGrid" class="fx-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: All Banks -->
+    <section id="tab-banks" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">全部銀行牌價</h2>
+            <div id="banksSubtitle" class="card-subtitle">尚未連線 FindRate：僅顯示 2026/12/21 官方與截圖基準</div>
+          </div>
+          <a class="ext-link" href="https://www.findrate.tw/CNY/" target="_blank" rel="noopener noreferrer">FindRate 查核 ↗</a>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="bankSearch" type="search" placeholder="搜尋銀行名稱或代碼（如 004、台新）" autocomplete="off" />
+          </div>
+
+          <select id="bankSort" class="control-select" aria-label="排序方式">
+            <option value="default">排序：預設臺灣銀行置頂</option>
+            <option value="sellAsc">排序：賣出價 低→高（買人民幣最優）</option>
+            <option value="buyDesc">排序：買入價 高→低（換台幣最優）</option>
+            <option value="midAsc">排序：中間價 低→高</option>
+            <option value="codeAsc">排序：銀行代碼 小→大</option>
+          </select>
+
+          <button id="onlyQuotedBtn" class="toggle-chip on" type="button">
+            <span class="chip-dot"></span> 僅顯示有報價
+          </button>
+
+          <button id="hideOutlierBtn" class="toggle-chip" type="button">
+            <span class="chip-dot"></span> 隱藏異常報價
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bank-table">
+            <thead>
+              <tr>
+                <th>銀行與代碼</th>
+                <th class="num sortable" data-sort-col="buyDesc">買入價 ⇅</th>
+                <th class="num sortable" data-sort-col="sellAsc">賣出價 ⇅</th>
+                <th class="num">中間價 / 更新時間</th>
+              </tr>
+            </thead>
+            <tbody id="bankTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="footnote">
+          點擊任一銀行列可展開檢視現金／即期完整價差並直接帶入換匯試算。若某銀行中間價偏離市場中位數超過 3%，系統會標記「數據異常／可能過舊」並自動排除於最優排行及試算之外。FindRate 時間戳記係上游網頁回報值，實際交易請以各銀行官網公告為準。
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Best Calculator -->
+    <section id="tab-calc" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">最佳換匯試算</h2>
+            <div id="calcSubtitle" class="card-subtitle">自動比較所有有效銀行報價，並排除異常／過舊數據</div>
+          </div>
+          <span id="calcModeBadge" class="badge badge-findrate">即期匯率</span>
+        </div>
+
+        <div class="calc-controls">
+          <div>
+            <label class="field-label" for="calcAmount">輸入兌換金額</label>
+            <input id="calcAmount" class="amount-input tabular" type="number" inputmode="decimal" min="0" step="100" value="30000" />
+          </div>
+          <div>
+            <span class="field-label">換匯方向</span>
+            <div class="segmented" style="width:100%;">
+              <button class="seg-btn active" style="flex:1;" data-dir="twd2cny" type="button">台幣換人民幣</button>
+              <button class="seg-btn" style="flex:1;" data-dir="cny2twd" type="button">人民幣換台幣</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="calcPresets" class="preset-row"></div>
+        <div id="calcNotice" class="notice-bar"></div>
+        <div id="top3Grid" class="top3-grid"></div>
+
+        <div class="table-wrap">
+          <table class="bank-table">
+            <thead>
+              <tr>
+                <th>排行與銀行</th>
+                <th class="num">適用匯率</th>
+                <th class="num" id="calcColResult">可換得人民幣</th>
+                <th class="num">與最優差距</th>
+              </tr>
+            </thead>
+            <tbody id="calcTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="footnote">
+          試算未計入各銀行臨櫃現鈔手續費（非該行存戶臨櫃兌換現鈔可能需額外手續費）。銀行實際成交匯率與優惠碼減碼請以當下網銀或櫃檯牌告為準。
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- GAS Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" class="modal-title">⚙️ 設定自動更新 API（Google Apps Script）</h2>
+          <div class="modal-sub">已內建預設 GAS 網址（開啟即自動更新）；如需更換其他部署網址也可於此覆蓋並永久儲存</div>
+        </div>
+        <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="關閉">×</button>
+      </div>
+
+      <label class="field-label" for="gasUrlInput">GAS 網頁應用程式網址（結尾應為 /exec）</label>
+      <input id="gasUrlInput" class="url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false" />
+
+      <div id="modalFeedback" class="notice-bar" style="display:none;"></div>
+
+      <div class="modal-actions">
+        <button id="saveGasBtn" class="btn btn-primary" type="button">測試並儲存連線</button>
+        <button id="copyShareLinkBtn" class="btn" type="button">📋 複製含設定的跨裝置連結</button>
+        <button id="resetGasBtn" class="btn btn-danger" type="button">清除重設</button>
+      </div>
+
+      <div id="diagGrid" class="diag-grid"></div>
+
+      <div class="notice-bar ok">
+        ✅ <strong>零設定模式已啟用：</strong>此檔案已內建您的預設 GAS <code>/exec</code> 網址。上傳至 GitHub Pages 後，用 iPhone、iPad 或 iPad mini 直接開啟網址就會自動連線抓取即時牌價與歷史走勢，無需逐台手動貼上設定。
+      </div>
+
+      <details class="gas-details">
+        <summary>
+          <span>📄 備用 Google Apps Script 程式碼（Code.gs）</span>
+          <button id="copyCodeGsBtn" class="btn btn-ghost" type="button" style="padding:5px 11px;font-size:12px;">一鍵複製 Code.gs</button>
+        </summary>
+        <div class="footnote" style="margin-top:8px;">
+          若日後需要重架新的 GAS，可將下方程式碼貼至 <code>script.google.com</code>，部署類型選「網頁應用程式」、執行身分選「我」、誰可以存取選「所有人」。
+        </div>
+        <pre id="codeGsPreview" class="code-box"></pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 已內建預設 GAS /exec 網址，上傳至 GitHub Pages 後開啟即自動連線
+      // 注意：公開 GitHub Repository 會讓網址可見（僅適用於讀取公開匯率之 GAS）
+      // ============================================================
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxcq70NMF0MU3gAC2neWLPI4Wm1vAQnVVSjmsSr1u_r26czlx_GI_G5Wucd-ZpT1SM/exec';
+
+      const STORAGE_KEYS = {
+        gasUrl: 'cny_dash_gas_url_v2',
+        cache: 'cny_dash_cache_v2',
+        prefs: 'cny_dash_prefs_v2',
+        csvOverride: 'cny_dash_csv_override_v2'
+      };
+
+      const REFRESH_INTERVAL_SEC = 3600; // 每小時自動更新
+      const OUTLIER_THRESHOLD = 0.03;    // 偏離中位數 3% 視為異常或過舊
+
+      // 已驗證基準資料（嚴格依據 2026/12/21 使用者提供之台銀官網照片與截圖；未提供即期之銀行維持 null）
+      const BASELINE_DATE = '2026/12/21';
+      const BASELINE_BOT_CURRENCIES = {
+        CNY: { name: '人民幣', flag: '🇨🇳', cashBuy: 4.827, cashSell: 4.989, spotBuy: 4.894, spotSell: 4.954 },
+        USD: { name: '美元',   flag: '🇺🇸', cashBuy: null,  cashSell: null,  spotBuy: 32.96, spotSell: 33.11 },
+        JPY: { name: '日圓',   flag: '🇯🇵', cashBuy: 0.1953, cashSell: 0.2081, spotBuy: 0.2021, spotSell: 0.2071 },
+        EUR: { name: '歐元',   flag: '🇪🇺', cashBuy: 34.50, cashSell: 35.84, spotBuy: 35.015, spotSell: 35.615 }
+      };
+
+      const BASELINE_BANKS = [
+        { code: '812', name: '台新銀行', cashBuy: 4.8311, cashSell: 4.9611, spotBuy: null,   spotSell: null,   time: '17:18', source: '截圖基準 (現金)' },
+        { code: '809', name: '凱基銀行', cashBuy: 4.8051, cashSell: 4.9751, spotBuy: null,   spotSell: null,   time: '-none', source: '截圖基準 (現金)' },
+        { code: '007', name: '第一銀行', cashBuy: 4.8240, cashSell: 4.9770, spotBuy: null,   spotSell: null,   time: '16:03', source: '截圖基準 (現金)' },
+        { code: '013', name: '國泰世華', cashBuy: 4.7820, cashSell: 4.9770, spotBuy: null,   spotSell: null,   time: '17:19', source: '截圖基準 (現金)' },
+        { code: '807', name: '永豐銀行', cashBuy: 4.8167, cashSell: 4.9819, spotBuy: null,   spotSell: null,   time: '15:30', source: '截圖基準 (現金)' },
+        { code: '806', name: '元大銀行', cashBuy: 4.7960, cashSell: 4.9820, spotBuy: null,   spotSell: null,   time: '17:16', source: '截圖基準 (現金)' },
+        { code: '004', name: '臺灣銀行', cashBuy: 4.8270, cashSell: 4.9890, spotBuy: 4.8940, spotSell: 4.9540, time: '2026/12/21', source: '台銀官網基準' },
+        { code: '012', name: '富邦銀行', cashBuy: 4.7610, cashSell: 4.9860, spotBuy: null,   spotSell: null,   time: '17:19', source: '截圖基準 (現金)' },
+        { code: '816', name: '安泰銀行', cashBuy: 4.7931, cashSell: 4.9861, spotBuy: null,   spotSell: null,   time: '16:56', source: '截圖基準 (現金)' },
+        { code: '053', name: '台中銀行', cashBuy: 4.8020, cashSell: 4.9870, spotBuy: null,   spotSell: null,   time: '17:19', source: '截圖基準 (現金)' },
+        { code: '103', name: '新光銀行', cashBuy: 4.8030, cashSell: 4.9890, spotBuy: null,   spotSell: null,   time: '17:15', source: '截圖基準 (現金)' },
+        { code: '005', name: '土地銀行', cashBuy: 4.8250, cashSell: 4.9900, spotBuy: null,   spotSell: null,   time: '17:19', source: '截圖基準 (現金)' },
+        { code: '017', name: '兆豐銀行', cashBuy: 4.8290, cashSell: 4.9910, spotBuy: null,   spotSell: null,   time: '17:18', source: '截圖基準 (現金)' },
+        { code: '016', name: '高雄銀行', cashBuy: 4.8110, cashSell: 4.9910, spotBuy: null,   spotSell: null,   time: '15:47', source: '截圖基準 (現金)' }
+      ];
+
+      // 台灣銀行代碼補齊對照表
+      const BANK_CODE_MAP = {
+        '台灣銀行': '004', '臺灣銀行': '004', '土地銀行': '005', '合作金庫': '006',
+        '第一銀行': '007', '華南銀行': '008', '彰化銀行': '009', '上海商銀': '011',
+        '上海銀行': '011', '台北富邦': '012', '富邦銀行': '012', '國泰世華': '013',
+        '高雄銀行': '016', '兆豐銀行': '017', '花旗銀行': '021', '臺灣企銀': '050',
+        '台灣企銀': '050', '渣打銀行': '052', '台中銀行': '053', '京城銀行': '054',
+        '匯豐銀行': '081', '瑞興銀行': '101', '華泰銀行': '102', '新光銀行': '103',
+        '陽信銀行': '108', '板信銀行': '118', '三信銀行': '147', '聯邦銀行': '803',
+        '遠東銀行': '805', '遠東商銀': '805', '元大銀行': '806', '永豐銀行': '807',
+        '玉山銀行': '808', '凱基銀行': '809', '星展銀行': '810', '台新銀行': '812',
+        '日盛銀行': '815', '安泰銀行': '816', '中國信託': '822', '樂天銀行': '823',
+        '將來銀行': '823', 'LINE Bank': '824', '王道銀行': '048'
+      };
+
+      const FALLBACK_CODE_GS = `function doGet() {
+  var result = {
+    updatedAt: Utilities.formatDate(new Date(), 'Asia/Taipei', "yyyy-MM-dd'T'HH:mm:ss+08:00"),
+    botSource: '',
+    bot: {},
+    banks: [],
+    botHistory6m: [],
+    marketHistory6m: [],
+    marketHistory10y: [],
+    debug: {}
+  };
+
+  var headers = {
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    'Accept': 'text/html,text/csv,application/json,text/plain,*/*',
+    'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8'
+  };
+
+  function parseNum(v) {
+    if (v === null || v === undefined) return null;
+    var n = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+    return (isFinite(n) && n > 0) ? n : null;
+  }
+
+  // 1. 臺灣銀行即時牌告 CSV
+  try {
+    var botRes = UrlFetchApp.fetch('https://rate.bot.com.tw/xrt/flcsv/0/day', {
+      headers: headers,
+      muteHttpExceptions: true
+    });
+    result.debug.botStatus = botRes.getResponseCode();
+    if (botRes.getResponseCode() === 200) {
+      var text = botRes.getContentText('UTF-8').replace(/^\\uFEFF/, '');
+      var lines = text.split(/\\r?\\n/);
+      var targets = { CNY: 1, USD: 1, JPY: 1, EUR: 1 };
+      for (var i = 1; i < lines.length; i++) {
+        var cols = lines[i].split(',').map(function(s) { return s.trim(); });
+        if (targets[cols[0]] && cols.length >= 14) {
+          result.bot[cols[0]] = {
+            cashBuy: parseNum(cols[2]),
+            spotBuy: parseNum(cols[3]),
+            cashSell: parseNum(cols[12]),
+            spotSell: parseNum(cols[13])
+          };
+        }
+      }
+      if (result.bot.CNY) result.botSource = '台銀即時 CSV';
+    }
+  } catch (e) {
+    result.debug.botError = e.toString();
+  }
+
+  // 2. 比率網 FindRate 多銀行人民幣牌告
+  try {
+    var frRes = UrlFetchApp.fetch('https://www.findrate.tw/CNY/', {
+      headers: headers,
+      muteHttpExceptions: true
+    });
+    result.debug.findrateStatus = frRes.getResponseCode();
+    if (frRes.getResponseCode() === 200) {
+      var html = frRes.getContentText('UTF-8');
+      var rowRegex = /<tr[^>]*>([\\s\\S]*?)<\\/tr>/gi;
+      var m;
+      while ((m = rowRegex.exec(html)) !== null) {
+        var rowHtml = m[1];
+        if (rowHtml.indexOf('<td') === -1) continue;
+        var cellRegex = /<td[^>]*>([\\s\\S]*?)<\\/td>/gi;
+        var cells = [];
+        var cm;
+        while ((cm = cellRegex.exec(rowHtml)) !== null) {
+          cells.push(cm[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\\s+/g, ' ').trim());
+        }
+        if (cells.length >= 5 && /\\d+\\.\\d+/.test(cells[1] + cells[2] + cells[3] + cells[4])) {
+          var bankRaw = cells[0];
+          if (/銀行|商銀|世華|合作|土地|兆豐|富邦|永豐|玉山|中信|企銀|郵政/.test(bankRaw)) {
+            result.banks.push({
+              name: bankRaw.replace(/\\s*\\(\\d+\\)\\s*/, '').trim(),
+              cashBuy: parseNum(cells[1]),
+              cashSell: parseNum(cells[2]),
+              spotBuy: parseNum(cells[3]),
+              spotSell: parseNum(cells[4]),
+              time: cells[5] || '',
+              source: 'FindRate'
+            });
+          }
+        }
+      }
+      result.debug.findrateCount = result.banks.length;
+    }
+  } catch (e) {
+    result.debug.findrateError = e.toString();
+  }
+
+  // 3. 臺灣銀行近 6 個月人民幣每日歷史 CSV
+  try {
+    var h6Res = UrlFetchApp.fetch('https://rate.bot.com.tw/xrt/flcsv/0/L6M/CNY', {
+      headers: headers,
+      muteHttpExceptions: true
+    });
+    result.debug.bot6mStatus = h6Res.getResponseCode();
+    if (h6Res.getResponseCode() === 200) {
+      var hText = h6Res.getContentText('UTF-8').replace(/^\\uFEFF/, '');
+      var hLines = hText.split(/\\r?\\n/);
+      var hist6 = [];
+      for (var j = 1; j < hLines.length; j++) {
+        var hc = hLines[j].split(',').map(function(s) { return s.trim(); });
+        if (hc.length >= 15 && /^\\d{8}$/.test(hc[0])) {
+          var d = hc[0];
+          hist6.push({
+            date: d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8),
+            cashBuy: parseNum(hc[3]),
+            spotBuy: parseNum(hc[4]),
+            cashSell: parseNum(hc[13]),
+            spotSell: parseNum(hc[14])
+          });
+        }
+      }
+      hist6.sort(function(a, b) { return a.date.localeCompare(b.date); });
+      result.botHistory6m = hist6;
+    }
+  } catch (e) {
+    result.debug.bot6mError = e.toString();
+  }
+
+  // 4. Yahoo Finance 真實匯率歷史 (TWD=X / CNY=X)
+  function fetchYahooCross(range, interval) {
+    var twdRes = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=' + range + '&interval=' + interval, { headers: headers, muteHttpExceptions: true });
+    var cnyRes = UrlFetchApp.fetch('https://query1.finance.yahoo.com/v8/finance/chart/CNY=X?range=' + range + '&interval=' + interval, { headers: headers, muteHttpExceptions: true });
+    if (twdRes.getResponseCode() !== 200 || cnyRes.getResponseCode() !== 200) return [];
+    var twdJ = JSON.parse(twdRes.getContentText());
+    var cnyJ = JSON.parse(cnyRes.getContentText());
+    var twdMap = {};
+    var tTs = (twdJ.chart.result[0] && twdJ.chart.result[0].timestamp) || [];
+    var tCl = (twdJ.chart.result[0].indicators.quote[0].close) || [];
+    for (var i = 0; i < tTs.length; i++) {
+      if (tCl[i]) twdMap[Utilities.formatDate(new Date(tTs[i] * 1000), 'Asia/Taipei', 'yyyy-MM-dd')] = tCl[i];
+    }
+    var cTs = (cnyJ.chart.result[0] && cnyJ.chart.result[0].timestamp) || [];
+    var cCl = (cnyJ.chart.result[0].indicators.quote[0].close) || [];
+    var out = [];
+    for (var k = 0; k < cTs.length; k++) {
+      if (cCl[k]) {
+        var ds = Utilities.formatDate(new Date(cTs[k] * 1000), 'Asia/Taipei', 'yyyy-MM-dd');
+        if (twdMap[ds]) out.push({ date: ds, close: Number((twdMap[ds] / cCl[k]).toFixed(4)) });
+      }
+    }
+    return out;
+  }
+
+  try {
+    result.marketHistory6m = fetchYahooCross('6mo', '1d');
+    result.marketHistory10y = fetchYahooCross('10y', '1wk');
+    result.debug.yahoo6mCount = result.marketHistory6m.length;
+    result.debug.yahoo10yCount = result.marketHistory10y.length;
+  } catch (e) {
+    result.debug.yahooError = e.toString();
+  }
+
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      // ============================================================
+      // App State
+      // ============================================================
+      const state = {
+        gasUrl: '',
+        activeTab: 'banks',
+        mode: 'spot',           // 'cash' | 'spot'
+        rangeDays: 365,         // 7, 30, 90, 180, 365, 1095, 1825, 3650
+        searchQuery: '',
+        sortBy: 'default',
+        onlyQuoted: true,
+        hideOutliers: false,
+        expandedBankKey: null,
+        calcDir: 'twd2cny',     // 'twd2cny' | 'cny2twd'
+        calcAmount: 30000,
+        highlightBankKey: null,
+        autoRefreshPaused: false,
+        countdownSec: REFRESH_INTERVAL_SEC,
+        lastFetchedMs: 0,
+        isLoading: false,
+        // Live Data
+        connected: false,
+        botSourceLabel: '台銀官網基準',
+        otherSourceLabel: '',
+        updatedAtIso: '',
+        csvImportedAt: '',
+        currencies: cloneObj(BASELINE_BOT_CURRENCIES),
+        banks: cloneObj(BASELINE_BANKS),
+        botHistory6m: [],       // [{date, cashBuy, cashSell, spotBuy, spotSell}]
+        marketHistory6m: [],    // [{date, close}]
+        marketHistory10y: [],   // [{date, close}]
+        debug: {},
+        rawTopKeys: [],
+        lastChartRender: null
+      };
+
+      // ============================================================
+      // Utility Functions
+      // ============================================================
+      function cloneObj(o) {
+        return JSON.parse(JSON.stringify(o));
+      }
+
+      function parseNum(v) {
+        if (v === null || v === undefined || v === '' || v === '-' || v === '--') return null;
+        const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, '').trim());
+        return Number.isFinite(n) && n > 0 ? n : null;
+      }
+
+      function fmtRate(v, decimals = 4) {
+        if (!Number.isFinite(v) || v <= 0) return '—';
+        return v.toFixed(decimals);
+      }
+
+      function fmtMoney(v, decimals = 0) {
+        if (!Number.isFinite(v)) return '—';
+        return v.toLocaleString('zh-TW', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function formatIsoToDisplay(isoOrStr) {
+        if (!isoOrStr) return '';
+        const d = new Date(isoOrStr);
+        if (Number.isNaN(d.getTime())) return String(isoOrStr);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function filterByDays(arr, days) {
+        if (!Array.isArray(arr) || !arr.length) return [];
+        const sorted = arr.slice().filter((p) => p && p.date).sort((a, b) => a.date.localeCompare(b.date));
+        if (!sorted.length) return [];
+        const latestStr = sorted[sorted.length - 1].date;
+        const latestDate = new Date(latestStr + 'T00:00:00');
+        if (Number.isNaN(latestDate.getTime())) return sorted;
+        const cutoffMs = latestDate.getTime() - days * 86400000;
+        const filtered = sorted.filter((p) => {
+          const t = new Date(p.date + 'T00:00:00').getTime();
+          return Number.isFinite(t) && t >= cutoffMs;
+        });
+        return filtered.length >= 2 ? filtered : sorted.slice(-Math.min(sorted.length, Math.max(2, Math.ceil(days / 7) + 1)));
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, duration = 2600) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) { /* fallback below */ }
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function normalizeBankName(name) {
+        return String(name || '')
+          .replace(/（[^）]*）/g, '')
+          .replace(/\([^)]*\)/g, '')
+          .replace(/\s+/g, '')
+          .trim();
+      }
+
+      function inferBankCode(name, explicitCode) {
+        if (explicitCode && /^\d{3}$/.test(String(explicitCode).trim())) return String(explicitCode).trim();
+        const cleaned = normalizeBankName(name);
+        if (BANK_CODE_MAP[cleaned]) return BANK_CODE_MAP[cleaned];
+        for (const [k, v] of Object.entries(BANK_CODE_MAP)) {
+          if (cleaned.includes(k) || k.includes(cleaned)) return v;
+        }
+        return explicitCode ? String(explicitCode).trim() : '';
+      }
+
+      function isBotNameOrCode(code, name) {
+        if (code === '004') return true;
+        const n = normalizeBankName(name);
+        return n === '台灣銀行' || n === '臺灣銀行' || n === '台銀' || n === '臺銀';
+      }
+
+      function getBankKey(b) {
+        return b.code ? `code_${b.code}` : `name_${normalizeBankName(b.name)}`;
+      }
+
+      // ============================================================
+      // Smart Tolerant GAS Payload Parser
+      // 相容多版本 Code.gs JSON 欄位名稱（含 HaoRate / FindRate / Yahoo）
+      // ============================================================
+      function normalizeHistoryPoints(arr, isBot) {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        for (const item of arr) {
+          if (!item || !item.date) continue;
+          const date = String(item.date).slice(0, 10).replace(/\//g, '-');
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+          if (isBot) {
+            const cashBuy = parseNum(item.cashBuy ?? item.cash_buy);
+            const cashSell = parseNum(item.cashSell ?? item.cash_sell);
+            const spotBuy = parseNum(item.spotBuy ?? item.spot_buy);
+            const spotSell = parseNum(item.spotSell ?? item.spot_sell);
+            if (cashBuy || cashSell || spotBuy || spotSell) {
+              out.push({ date, cashBuy, cashSell, spotBuy, spotSell });
+            }
+          } else {
+            const close = parseNum(item.close ?? item.rate ?? item.value ?? item.price);
+            if (close) out.push({ date, close });
+          }
+        }
+        out.sort((a, b) => a.date.localeCompare(b.date));
+        return out;
+      }
+
+      function parseBotRateEntry(entry) {
+        if (!entry || typeof entry !== 'object') return null;
+        const cashBuy = parseNum(entry.cashBuy ?? entry.cash_buy ?? entry.cash?.buy ?? entry.buyCash);
+        const cashSell = parseNum(entry.cashSell ?? entry.cash_sell ?? entry.cash?.sell ?? entry.sellCash);
+        const spotBuy = parseNum(entry.spotBuy ?? entry.spot_buy ?? entry.spot?.buy ?? entry.buySpot);
+        const spotSell = parseNum(entry.spotSell ?? entry.spot_sell ?? entry.spot?.sell ?? entry.sellSpot);
+        if (!cashBuy && !cashSell && !spotBuy && !spotSell) return null;
+        return { cashBuy, cashSell, spotBuy, spotSell };
+      }
+
+      function applyGasPayload(data, persist = true) {
+        if (!data || typeof data !== 'object') throw new Error('回傳內容並非有效 JSON 物件');
+
+        state.rawTopKeys = Object.keys(data);
+        state.debug = data.debug && typeof data.debug === 'object' ? data.debug : {};
+        state.updatedAtIso = data.updatedAt || data.timestamp || data.fetchedAt || new Date().toISOString();
+
+        // 1) BOT / HaoRate currencies
+        const rawBot =
+          (data.bot && typeof data.bot === 'object' && !Array.isArray(data.bot) && (data.bot.rates || data.bot)) ||
+          (data.botRates && typeof data.botRates === 'object' && data.botRates) ||
+          (data.haorate && typeof data.haorate === 'object' && (data.haorate.rates || data.haorate)) ||
+          {};
+
+        let hasLiveBotCny = false;
+        const nextCurrencies = cloneObj(BASELINE_BOT_CURRENCIES);
+        for (const code of ['CNY', 'USD', 'JPY', 'EUR']) {
+          const parsed = parseBotRateEntry(rawBot[code]);
+          if (parsed) {
+            if (parsed.cashBuy !== null) nextCurrencies[code].cashBuy = parsed.cashBuy;
+            if (parsed.cashSell !== null) nextCurrencies[code].cashSell = parsed.cashSell;
+            if (parsed.spotBuy !== null) nextCurrencies[code].spotBuy = parsed.spotBuy;
+            if (parsed.spotSell !== null) nextCurrencies[code].spotSell = parsed.spotSell;
+            if (code === 'CNY') hasLiveBotCny = true;
+          }
+        }
+        state.currencies = nextCurrencies;
+
+        // Detect BOT source label
+        const srcHint = String(data.botSource || data.source || data.debug?.botSource || '');
+        if (hasLiveBotCny) {
+          if (/haorate|匯率好工具/i.test(srcHint)) {
+            state.botSourceLabel = 'HaoRate 台銀 JSON';
+          } else if (/csv/i.test(srcHint)) {
+            state.botSourceLabel = '台銀即時 CSV';
+          } else if (srcHint) {
+            state.botSourceLabel = srcHint;
+          } else {
+            state.botSourceLabel = '台銀即時牌價';
+          }
+        } else if (state.csvImportedAt) {
+          state.botSourceLabel = '匯入台銀 CSV';
+        } else {
+          state.botSourceLabel = '台銀官網基準';
+        }
+
+        // 2) FindRate / multi-bank array
+        const candidateBanks = [
+          data.banks,
+          data.findRateBanks,
+          data.findrateBanks,
+          data.otherBanks,
+          data.bankRates,
+          Array.isArray(data.findRate) ? data.findRate : data.findRate?.banks || data.findRate?.data || data.findRate?.list,
+          Array.isArray(data.findrate) ? data.findrate : data.findrate?.banks || data.findrate?.data || data.findrate?.list,
+          data.rates?.banks
+        ].find((v) => Array.isArray(v));
+
+        const displayTime = formatIsoToDisplay(state.updatedAtIso);
+        const bankMap = new Map();
+
+        // Always seed BOT (004) first
+        const botCny = state.currencies.CNY;
+        bankMap.set('code_004', {
+          code: '004',
+          name: '臺灣銀行',
+          cashBuy: botCny.cashBuy,
+          cashSell: botCny.cashSell,
+          spotBuy: botCny.spotBuy,
+          spotSell: botCny.spotSell,
+          time: hasLiveBotCny ? displayTime : (state.csvImportedAt || BASELINE_DATE),
+          source: state.botSourceLabel,
+          isBot: true
+        });
+
+        let findRateCount = 0;
+        if (candidateBanks && candidateBanks.length > 0) {
+          for (const raw of candidateBanks) {
+            if (!raw || typeof raw !== 'object') continue;
+            const rawName = String(raw.name ?? raw.bankName ?? raw.bank ?? '').trim();
+            if (!rawName) continue;
+            const code = inferBankCode(rawName, raw.code ?? raw.bankCode);
+            const displayName = rawName.replace(/\s*\(\d+\)\s*/, '').replace('台灣銀行', '臺灣銀行').trim();
+
+            const cashBuy = parseNum(raw.cashBuy ?? raw.cash_buy ?? raw.buyCash ?? raw.cash?.buy);
+            const cashSell = parseNum(raw.cashSell ?? raw.cash_sell ?? raw.sellCash ?? raw.cash?.sell);
+            const spotBuy = parseNum(raw.spotBuy ?? raw.spot_buy ?? raw.buySpot ?? raw.spot?.buy);
+            const spotSell = parseNum(raw.spotSell ?? raw.spot_sell ?? raw.sellSpot ?? raw.spot?.sell);
+            const time = String(raw.time ?? raw.updatedAt ?? raw.updateTime ?? raw.update_time ?? raw.updated ?? '').trim();
+            const source = String(raw.source || 'FindRate');
+
+            if (isBotNameOrCode(code, displayName)) {
+              // 若台銀沒有從 BOT/HaoRate 拿到資料，則允許 FindRate 補值
+              if (!hasLiveBotCny && !state.csvImportedAt && (cashBuy || cashSell || spotBuy || spotSell)) {
+                bankMap.set('code_004', {
+                  code: '004',
+                  name: '臺灣銀行',
+                  cashBuy: cashBuy ?? botCny.cashBuy,
+                  cashSell: cashSell ?? botCny.cashSell,
+                  spotBuy: spotBuy ?? botCny.spotBuy,
+                  spotSell: spotSell ?? botCny.spotSell,
+                  time: time || displayTime,
+                  source: 'FindRate',
+                  isBot: true
+                });
+              }
+              findRateCount++;
+              continue;
+            }
+
+            const key = code ? `code_${code}` : `name_${normalizeBankName(displayName)}`;
+            if (!bankMap.has(key)) {
+              bankMap.set(key, {
+                code,
+                name: displayName,
+                cashBuy,
+                cashSell,
+                spotBuy,
+                spotSell,
+                time: time || '—',
+                source,
+                isBot: false
+              });
+              findRateCount++;
+            }
+          }
+        }
+
+        if (findRateCount > 0) {
+          state.banks = Array.from(bankMap.values());
+          state.otherSourceLabel = `FindRate ${state.banks.length} 家`;
+        } else {
+          // 保留基準 14 家銀行，僅覆寫台銀 (004)
+          state.banks = cloneObj(BASELINE_BANKS).map((b) => {
+            if (b.code === '004') {
+              return bankMap.get('code_004');
+            }
+            return b;
+          });
+          state.otherSourceLabel = '';
+        }
+
+        // 3) Historical data
+        const bHist = normalizeHistoryPoints(data.botHistory6m || data.botHistory || data.history6mBot, true);
+        const mHist6 = normalizeHistoryPoints(data.marketHistory6m || data.yahooHistory6m || data.history6m, false);
+        const mHist10 = normalizeHistoryPoints(data.marketHistory10y || data.yahooHistory10y || data.history10y || data.marketHistory, false);
+
+        state.botHistory6m = bHist;
+        state.marketHistory6m = mHist6;
+        state.marketHistory10y = mHist10;
+
+        const hasAnyLive = hasLiveBotCny || findRateCount > 0 || bHist.length > 0 || mHist6.length > 0 || mHist10.length > 0;
+        if (!hasAnyLive) {
+          throw new Error('已收到 JSON，但未包含可辨識的匯率或歷史欄位（鍵名：' + state.rawTopKeys.join(', ') + '）');
+        }
+
+        state.connected = true;
+        state.lastFetchedMs = Date.now();
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify({
+              savedAtMs: state.lastFetchedMs,
+              payload: data
+            }));
+          } catch (_) { /* ignore quota error */ }
+        }
+      }
+
+      // ============================================================
+      // Outlier Detection & Active Mode Accessors
+      // ============================================================
+      function getModeRates(bank, mode = state.mode) {
+        if (!bank) return { buy: null, sell: null, mid: null };
+        const buy = mode === 'cash' ? parseNum(bank.cashBuy) : parseNum(bank.spotBuy);
+        const sell = mode === 'cash' ? parseNum(bank.cashSell) : parseNum(bank.spotSell);
+        const mid = (buy && sell) ? (buy + sell) / 2 : (buy || sell || null);
+        return { buy, sell, mid };
+      }
+
+      function computeMedian(nums) {
+        const valid = nums.filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+        if (!valid.length) return null;
+        const mid = Math.floor(valid.length / 2);
+        return valid.length % 2 === 0 ? (valid[mid - 1] + valid[mid]) / 2 : valid[mid];
+      }
+
+      function getEnrichedBanks(mode = state.mode) {
+        const rows = state.banks.map((b) => {
+          const r = getModeRates(b, mode);
+          return Object.assign({}, b, {
+            key: getBankKey(b),
+            buy: r.buy,
+            sell: r.sell,
+            mid: r.mid,
+            isOutlier: false,
+            devPct: 0
+          });
+        });
+
+        const mids = rows.map((r) => r.mid).filter((v) => Number.isFinite(v));
+        const median = mids.length >= 5 ? computeMedian(mids) : null;
+
+        if (median) {
+          for (const r of rows) {
+            if (Number.isFinite(r.mid)) {
+              const dev = (r.mid - median) / median;
+              r.devPct = dev * 100;
+              if (Math.abs(dev) > OUTLIER_THRESHOLD) {
+                r.isOutlier = true;
+              }
+            }
+          }
+        }
+
+        const validBuy = rows.filter((r) => !r.isOutlier && Number.isFinite(r.buy));
+        const validSell = rows.filter((r) => !r.isOutlier && Number.isFinite(r.sell));
+        const bestBuyVal = validBuy.length ? Math.max(...validBuy.map((r) => r.buy)) : null;
+        const bestSellVal = validSell.length ? Math.min(...validSell.map((r) => r.sell)) : null;
+
+        for (const r of rows) {
+          r.isBestBuy = !r.isOutlier && bestBuyVal !== null && r.buy === bestBuyVal;
+          r.isBestSell = !r.isOutlier && bestSellVal !== null && r.sell === bestSellVal;
+        }
+
+        return { rows, median, bestBuyVal, bestSellVal };
+      }
+
+      // ============================================================
+      // Rendering Functions
+      // ============================================================
+      function renderHeader() {
+        const pill = document.getElementById('statusPill');
+        const statusText = document.getElementById('statusText');
+        const updatedText = document.getElementById('updatedText');
+
+        if (state.connected) {
+          const parts = [];
+          parts.push(state.botSourceLabel);
+          if (state.otherSourceLabel) parts.push(state.otherSourceLabel);
+          else if (state.marketHistory10y.length || state.marketHistory6m.length) parts.push('Yahoo 歷史');
+          const hasLiveRates = state.botSourceLabel !== '台銀官網基準' || Boolean(state.otherSourceLabel);
+          pill.className = hasLiveRates ? 'status-pill connected' : 'status-pill warn';
+          statusText.textContent = (hasLiveRates ? '已連線：' : '部分連線：') + parts.join(' + ');
+          updatedText.textContent = '更新：' + formatIsoToDisplay(state.updatedAtIso);
+        } else if (state.csvImportedAt) {
+          pill.className = 'status-pill connected';
+          statusText.textContent = '已匯入台銀官方 CSV';
+          updatedText.textContent = '匯入時間：' + state.csvImportedAt;
+        } else if (state.isLoading) {
+          pill.className = 'status-pill warn';
+          statusText.textContent = '正在連線更新即時牌價與歷史走勢…';
+          updatedText.textContent = `暫時顯示基準：${BASELINE_DATE}（連線完成後自動覆蓋）`;
+        } else {
+          pill.className = 'status-pill warn';
+          statusText.textContent = state.gasUrl
+            ? '暫時顯示基準模式：可點「立即更新」重試連線'
+            : '基準模式：請點右側設定 GAS 取得即時資料';
+          updatedText.textContent = `基準日期：${BASELINE_DATE}（臺灣銀行官網與截圖基準）`;
+        }
+
+        const mm = String(Math.floor(state.countdownSec / 60)).padStart(2, '0');
+        const ss = String(state.countdownSec % 60).padStart(2, '0');
+        document.getElementById('countdownText').textContent = state.autoRefreshPaused ? '已暫停' : `${mm}:${ss}`;
+        document.getElementById('refreshIcon').className = state.isLoading ? 'spin' : '';
+        document.getElementById('refreshBtn').disabled = state.isLoading;
+      }
+
+      function renderTabsAndMode() {
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === 'tab-' + state.activeTab);
+        });
+        document.querySelectorAll('[data-mode]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === state.mode);
+        });
+        const modeLabel = state.mode === 'cash' ? '現金匯率' : '即期匯率';
+        document.getElementById('heroModeBadge').textContent = modeLabel;
+        document.getElementById('calcModeBadge').textContent = modeLabel;
+      }
+
+      function renderOverviewHero() {
+        const cny = state.currencies.CNY;
+        const buy = state.mode === 'cash' ? cny.cashBuy : cny.spotBuy;
+        const sell = state.mode === 'cash' ? cny.cashSell : cny.spotSell;
+        const mid = (buy && sell) ? (buy + sell) / 2 : null;
+        const spread = (buy && sell) ? (sell - buy) : null;
+
+        document.getElementById('heroBuy').textContent = fmtRate(buy);
+        document.getElementById('heroSell').textContent = fmtRate(sell);
+        document.getElementById('heroMid').textContent = fmtRate(mid);
+        document.getElementById('heroSpread').textContent = spread !== null ? `買賣價差 ${spread.toFixed(4)}` : '價差 —';
+
+        // Previous day diff from real BOT 6m history if available
+        const buyDeltaEl = document.getElementById('heroBuyDelta');
+        const sellDeltaEl = document.getElementById('heroSellDelta');
+        buyDeltaEl.className = 'rate-delta tabular';
+        sellDeltaEl.className = 'rate-delta tabular';
+
+        let deltaSet = false;
+        if (state.botHistory6m.length >= 2) {
+          const buyKey = state.mode === 'cash' ? 'cashBuy' : 'spotBuy';
+          const sellKey = state.mode === 'cash' ? 'cashSell' : 'spotSell';
+          const prev = state.botHistory6m[state.botHistory6m.length - 2];
+          const prevBuy = prev[buyKey];
+          const prevSell = prev[sellKey];
+          if (buy && prevBuy) {
+            const diff = buy - prevBuy;
+            const pct = (diff / prevBuy) * 100;
+            buyDeltaEl.textContent = `${diff >= 0 ? '▲ +' : '▼ '}${diff.toFixed(4)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+            buyDeltaEl.classList.add(diff < 0 ? 'delta-down' : diff > 0 ? 'delta-up' : '');
+            deltaSet = true;
+          }
+          if (sell && prevSell) {
+            const diff = sell - prevSell;
+            const pct = (diff / prevSell) * 100;
+            sellDeltaEl.textContent = `${diff >= 0 ? '▲ +' : '▼ '}${diff.toFixed(4)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+            sellDeltaEl.classList.add(diff < 0 ? 'delta-down' : diff > 0 ? 'delta-up' : '');
+            deltaSet = true;
+          }
+        }
+        if (!deltaSet) {
+          buyDeltaEl.textContent = '無昨日台銀官方對比資料';
+          sellDeltaEl.textContent = '無昨日台銀官方對比資料';
+        }
+
+        document.getElementById('heroSubtitle').textContent = `來源：臺灣銀行 (004) · ${state.botSourceLabel}`;
+        document.getElementById('heroSourceFooter').textContent = `資料來源：${state.botSourceLabel}`;
+        document.getElementById('heroTimeFooter').textContent = state.connected
+          ? `更新時間：${formatIsoToDisplay(state.updatedAtIso)}`
+          : (state.csvImportedAt ? `匯入時間：${state.csvImportedAt}` : `基準日期：${BASELINE_DATE}`);
+
+        // Best bank mini strip
+        const { rows } = getEnrichedBanks();
+        const bestSellBank = rows.find((r) => r.isBestSell);
+        const bestBuyBank = rows.find((r) => r.isBestBuy);
+        const stripEl = document.getElementById('bestStrip');
+        const cards = [];
+        if (bestSellBank) {
+          cards.push(`
+            <div class="best-mini" data-jump-bank="${escapeHtml(bestSellBank.key)}" data-jump-dir="twd2cny">
+              <div>
+                <span class="best-mini-tag sell-best">台幣換人民幣最划算（最低賣出）</span>
+                <div class="best-mini-bank">${escapeHtml(bestSellBank.name)} <span class="bank-code">${escapeHtml(bestSellBank.code)}</span></div>
+                <div class="best-mini-sub">來源：${escapeHtml(bestSellBank.source)} · 點擊試算</div>
+              </div>
+              <div class="best-mini-rate tabular" style="color:var(--sell);">${fmtRate(bestSellBank.sell)}</div>
+            </div>
+          `);
+        }
+        if (bestBuyBank) {
+          cards.push(`
+            <div class="best-mini" data-jump-bank="${escapeHtml(bestBuyBank.key)}" data-jump-dir="cny2twd">
+              <div>
+                <span class="best-mini-tag buy-best">人民幣換台幣最划算（最高買入）</span>
+                <div class="best-mini-bank">${escapeHtml(bestBuyBank.name)} <span class="bank-code">${escapeHtml(bestBuyBank.code)}</span></div>
+                <div class="best-mini-sub">來源：${escapeHtml(bestBuyBank.source)} · 點擊試算</div>
+              </div>
+              <div class="best-mini-rate tabular" style="color:var(--buy);">${fmtRate(bestBuyBank.buy)}</div>
+            </div>
+          `);
+        }
+        stripEl.innerHTML = cards.join('');
+        stripEl.querySelectorAll('[data-jump-bank]').forEach((el) => {
+          el.addEventListener('click', () => {
+            state.calcDir = el.dataset.jumpDir;
+            state.highlightBankKey = el.dataset.jumpBank;
+            state.activeTab = 'calc';
+            renderAll();
+          });
+        });
+      }
+
+      function getChartDataset(days) {
+        // 7d ~ 180d: prioritize real BOT 6m daily dual-series
+        if (days <= 180 && state.botHistory6m.length >= 2) {
+          const filtered = filterByDays(state.botHistory6m, days);
+          const buyKey = state.mode === 'cash' ? 'cashBuy' : 'spotBuy';
+          const sellKey = state.mode === 'cash' ? 'cashSell' : 'spotSell';
+          const pts = filtered.filter((p) => p[buyKey] && p[sellKey]).map((p) => ({
+            date: p.date,
+            buy: p[buyKey],
+            sell: p[sellKey]
+          }));
+          if (pts.length >= 2) {
+            return {
+              kind: 'dual',
+              sourceText: `來源：臺灣銀行每日官方歷史（${state.mode === 'cash' ? '現金' : '即期'}）`,
+              points: pts
+            };
+          }
+        }
+
+        // Merge Yahoo Finance 10y weekly + 6m daily (daily wins on overlap / recent window)
+        const mergedMap = new Map();
+        for (const p of state.marketHistory10y) mergedMap.set(p.date, p.close);
+        for (const p of state.marketHistory6m) mergedMap.set(p.date, p.close);
+        const merged = Array.from(mergedMap.entries())
+          .map(([date, close]) => ({ date, close }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        if (merged.length >= 2) {
+          // If short window and we have 6m daily data, prefer daily points directly
+          const sourcePool = (days <= 180 && state.marketHistory6m.length >= 2) ? state.marketHistory6m : merged;
+          const pts = filterByDays(sourcePool, days);
+          if (pts.length >= 2) {
+            const isDaily = (days <= 180 && state.marketHistory6m.length >= 2);
+            return {
+              kind: 'single',
+              sourceText: `來源：Yahoo Finance CNY/TWD 市場參考價（${isDaily ? '日線' : '週線'}）`,
+              points: pts
+            };
+          }
+        }
+        return null;
+      }
+
+      function renderChart() {
+        document.querySelectorAll('.range-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.range) === state.rangeDays);
+        });
+
+        const wrap = document.getElementById('chartWrap');
+        const tooltip = document.getElementById('chartTooltip');
+        const legend = document.getElementById('chartLegend');
+        const sub = document.getElementById('chartSubtitle');
+
+        // Remove old svg / empty state while keeping tooltip
+        Array.from(wrap.children).forEach((child) => {
+          if (child.id !== 'chartTooltip') wrap.removeChild(child);
+        });
+        tooltip.style.display = 'none';
+
+        const dataset = getChartDataset(state.rangeDays);
+        if (!dataset) {
+          sub.textContent = '尚未載入真實歷史資料（不顯示模擬曲線）';
+          legend.innerHTML = '';
+          ['statHigh', 'statLow', 'statAvg', 'statChange'].forEach((id) => {
+            document.getElementById(id).textContent = '—';
+            document.getElementById(id).className = 'stat-val tabular';
+          });
+          ['statHighDate', 'statLowDate', 'statCount', 'statPct'].forEach((id) => {
+            document.getElementById(id).textContent = '';
+          });
+
+          const empty = document.createElement('div');
+          empty.className = 'chart-empty';
+          empty.innerHTML = `
+            <div style="font-size:32px;">📈</div>
+            <div style="font-weight:700;color:var(--text);">尚無歷史走勢數據</div>
+            <div style="font-size:13px;max-width:360px;">請點擊右上角「⚙️ 設定 API (GAS)」並貼上您的 <code>/exec</code> 網址，即可載入 7 天至 10 年的真實匯率曲線。</div>
+            <button class="btn btn-primary" id="emptyOpenGasBtn" type="button">⚙️ 設定 API (GAS)</button>
+          `;
+          wrap.appendChild(empty);
+          empty.querySelector('#emptyOpenGasBtn').addEventListener('click', openSettingsModal);
+          state.lastChartRender = null;
+          return;
+        }
+
+        sub.textContent = dataset.sourceText;
+        const pts = dataset.points;
+
+        // Statistics
+        let minVal = Infinity, maxVal = -Infinity, sum = 0, count = 0;
+        let minDate = '', maxDate = '';
+        if (dataset.kind === 'dual') {
+          for (const p of pts) {
+            if (p.buy < minVal) { minVal = p.buy; minDate = p.date; }
+            if (p.sell > maxVal) { maxVal = p.sell; maxDate = p.date; }
+            sum += (p.buy + p.sell) / 2;
+            count++;
+          }
+          const firstMid = (pts[0].buy + pts[0].sell) / 2;
+          const lastMid = (pts[pts.length - 1].buy + pts[pts.length - 1].sell) / 2;
+          updateStats(maxVal, maxDate, minVal, minDate, sum / count, count, lastMid - firstMid, ((lastMid - firstMid) / firstMid) * 100, pts[0].date);
+          legend.innerHTML = `
+            <span class="legend-item"><span class="legend-dot" style="background:var(--buy);"></span>銀行買入價</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--sell);"></span>銀行賣出價</span>
+          `;
+        } else {
+          for (const p of pts) {
+            if (p.close < minVal) { minVal = p.close; minDate = p.date; }
+            if (p.close > maxVal) { maxVal = p.close; maxDate = p.date; }
+            sum += p.close;
+            count++;
+          }
+          const diff = pts[pts.length - 1].close - pts[0].close;
+          const pct = (diff / pts[0].close) * 100;
+          updateStats(maxVal, maxDate, minVal, minDate, sum / count, count, diff, pct, pts[0].date);
+          legend.innerHTML = `
+            <span class="legend-item"><span class="legend-dot" style="background:#60a5fa;"></span>CNY/TWD 市場參考價</span>
+          `;
+        }
+
+        // Pure SVG chart geometry
+        const W = Math.max(320, wrap.clientWidth || 720);
+        const H = Math.max(220, wrap.clientHeight || 290);
+        const pad = { top: 20, right: 18, bottom: 32, left: 56 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const span = Math.max(maxVal - minVal, 0.005);
+        const yMin = minVal - span * 0.12;
+        const yMax = maxVal + span * 0.12;
+
+        const xAt = (i) => pad.left + (pts.length <= 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+        const yAt = (v) => pad.top + ((yMax - v) / (yMax - yMin)) * plotH;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        // Gradient defs
+        const defs = document.createElementNS(ns, 'defs');
+        const grad = document.createElementNS(ns, 'linearGradient');
+        grad.setAttribute('id', 'areaGradBlue');
+        grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0');
+        grad.setAttribute('x2', '0'); grad.setAttribute('y2', '1');
+        grad.innerHTML = `
+          <stop offset="0%" stop-color="#56a8ff" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#56a8ff" stop-opacity="0.01"/>
+        `;
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        // Y-axis gridlines & labels
+        const ySteps = 4;
+        for (let i = 0; i <= ySteps; i++) {
+          const val = yMin + ((yMax - yMin) / ySteps) * i;
+          const y = yAt(val);
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', pad.left); line.setAttribute('x2', W - pad.right);
+          line.setAttribute('y1', y); line.setAttribute('y2', y);
+          line.setAttribute('stroke', 'rgba(255,255,255,0.07)');
+          line.setAttribute('stroke-dasharray', i === 0 ? '' : '3 4');
+          svg.appendChild(line);
+
+          const label = document.createElementNS(ns, 'text');
+          label.setAttribute('x', pad.left - 8);
+          label.setAttribute('y', y + 4);
+          label.setAttribute('text-anchor', 'end');
+          label.setAttribute('fill', '#7d8595');
+          label.setAttribute('font-size', '11');
+          label.textContent = val.toFixed(3);
+          svg.appendChild(label);
+        }
+
+        // X-axis date ticks
+        const xTicks = Math.min(pts.length, W < 500 ? 4 : 6);
+        const tickIndices = new Set();
+        for (let i = 0; i < xTicks; i++) {
+          tickIndices.add(Math.round((i / Math.max(1, xTicks - 1)) * (pts.length - 1)));
+        }
+        tickIndices.forEach((idx) => {
+          const x = xAt(idx);
+          const dStr = pts[idx].date;
+          const shortDate = state.rangeDays <= 180 ? dStr.slice(5).replace('-', '/') : dStr.slice(0, 7).replace('-', '/');
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', x);
+          txt.setAttribute('y', H - 10);
+          txt.setAttribute('text-anchor', idx === 0 ? 'start' : idx === pts.length - 1 ? 'end' : 'middle');
+          txt.setAttribute('fill', '#7d8595');
+          txt.setAttribute('font-size', '11');
+          txt.textContent = shortDate;
+          svg.appendChild(txt);
+        });
+
+        function buildPath(getter) {
+          return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(2)},${yAt(getter(p)).toFixed(2)}`).join(' ');
+        }
+
+        if (dataset.kind === 'dual') {
+          const buyPath = document.createElementNS(ns, 'path');
+          buyPath.setAttribute('d', buildPath((p) => p.buy));
+          buyPath.setAttribute('fill', 'none');
+          buyPath.setAttribute('stroke', '#56a8ff');
+          buyPath.setAttribute('stroke-width', '2.2');
+          buyPath.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(buyPath);
+
+          const sellPath = document.createElementNS(ns, 'path');
+          sellPath.setAttribute('d', buildPath((p) => p.sell));
+          sellPath.setAttribute('fill', 'none');
+          sellPath.setAttribute('stroke', '#ffa163');
+          sellPath.setAttribute('stroke-width', '2.2');
+          sellPath.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(sellPath);
+        } else {
+          const lineD = buildPath((p) => p.close);
+          const areaD = `${lineD} L${xAt(pts.length - 1).toFixed(2)},${(pad.top + plotH).toFixed(2)} L${xAt(0).toFixed(2)},${(pad.top + plotH).toFixed(2)} Z`;
+          const area = document.createElementNS(ns, 'path');
+          area.setAttribute('d', areaD);
+          area.setAttribute('fill', 'url(#areaGradBlue)');
+          svg.appendChild(area);
+
+          const line = document.createElementNS(ns, 'path');
+          line.setAttribute('d', lineD);
+          line.setAttribute('fill', 'none');
+          line.setAttribute('stroke', '#56a8ff');
+          line.setAttribute('stroke-width', '2.2');
+          line.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(line);
+        }
+
+        // Crosshair group
+        const crossLine = document.createElementNS(ns, 'line');
+        crossLine.setAttribute('y1', pad.top);
+        crossLine.setAttribute('y2', pad.top + plotH);
+        crossLine.setAttribute('stroke', 'rgba(255,255,255,0.35)');
+        crossLine.setAttribute('stroke-dasharray', '3 3');
+        crossLine.style.display = 'none';
+        svg.appendChild(crossLine);
+
+        const dot1 = document.createElementNS(ns, 'circle');
+        dot1.setAttribute('r', '5');
+        dot1.setAttribute('fill', '#56a8ff');
+        dot1.setAttribute('stroke', '#17191e');
+        dot1.setAttribute('stroke-width', '2');
+        dot1.style.display = 'none';
+        svg.appendChild(dot1);
+
+        const dot2 = document.createElementNS(ns, 'circle');
+        dot2.setAttribute('r', '5');
+        dot2.setAttribute('fill', '#ffa163');
+        dot2.setAttribute('stroke', '#17191e');
+        dot2.setAttribute('stroke-width', '2');
+        dot2.style.display = 'none';
+        svg.appendChild(dot2);
+
+        // Pointer / Touch interactive overlay
+        const overlay = document.createElementNS(ns, 'rect');
+        overlay.setAttribute('x', 0);
+        overlay.setAttribute('y', 0);
+        overlay.setAttribute('width', W);
+        overlay.setAttribute('height', H);
+        overlay.setAttribute('fill', 'transparent');
+        overlay.style.cursor = 'crosshair';
+        svg.appendChild(overlay);
+
+        function showAtClientX(clientX) {
+          const rect = svg.getBoundingClientRect();
+          const relX = clientX - rect.left;
+          const clampedX = Math.max(pad.left, Math.min(W - pad.right, relX));
+          const ratio = plotW > 0 ? (clampedX - pad.left) / plotW : 0;
+          const idx = Math.max(0, Math.min(pts.length - 1, Math.round(ratio * (pts.length - 1))));
+          const p = pts[idx];
+          const cx = xAt(idx);
+
+          crossLine.setAttribute('x1', cx);
+          crossLine.setAttribute('x2', cx);
+          crossLine.style.display = '';
+
+          if (dataset.kind === 'dual') {
+            dot1.setAttribute('cx', cx); dot1.setAttribute('cy', yAt(p.buy)); dot1.style.display = '';
+            dot2.setAttribute('cx', cx); dot2.setAttribute('cy', yAt(p.sell)); dot2.style.display = '';
+            tooltip.innerHTML = `
+              <div class="chart-tooltip-date tabular">${escapeHtml(p.date)}</div>
+              <div class="chart-tooltip-row"><span style="color:var(--buy);">買入</span><strong class="tabular">${fmtRate(p.buy)}</strong></div>
+              <div class="chart-tooltip-row"><span style="color:var(--sell);">賣出</span><strong class="tabular">${fmtRate(p.sell)}</strong></div>
+            `;
+          } else {
+            dot1.setAttribute('cx', cx); dot1.setAttribute('cy', yAt(p.close)); dot1.style.display = '';
+            dot2.style.display = 'none';
+            const deltaFromStart = p.close - pts[0].close;
+            tooltip.innerHTML = `
+              <div class="chart-tooltip-date tabular">${escapeHtml(p.date)}</div>
+              <div class="chart-tooltip-row"><span style="color:var(--buy);">參考價</span><strong class="tabular">${fmtRate(p.close)}</strong></div>
+              <div class="chart-tooltip-row"><span style="color:var(--text-muted);">較期初</span><span class="tabular ${deltaFromStart < 0 ? 'delta-down' : deltaFromStart > 0 ? 'delta-up' : ''}">${deltaFromStart >= 0 ? '+' : ''}${deltaFromStart.toFixed(4)}</span></div>
+            `;
+          }
+
+          tooltip.style.display = 'block';
+          const tw = tooltip.offsetWidth || 156;
+          const th = tooltip.offsetHeight || 72;
+          let left = cx + 14;
+          if (left + tw > W - 8) left = cx - tw - 14;
+          left = Math.max(8, left);
+          tooltip.style.left = left + 'px';
+          tooltip.style.top = Math.max(10, Math.min(H - th - 10, 18)) + 'px';
+        }
+
+        function hideHover() {
+          crossLine.style.display = 'none';
+          dot1.style.display = 'none';
+          dot2.style.display = 'none';
+          tooltip.style.display = 'none';
+        }
+
+        overlay.addEventListener('pointermove', (e) => showAtClientX(e.clientX));
+        overlay.addEventListener('pointerdown', (e) => showAtClientX(e.clientX));
+        overlay.addEventListener('pointerleave', hideHover);
+        overlay.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) showAtClientX(e.touches[0].clientX);
+        }, { passive: true });
+        overlay.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) showAtClientX(e.touches[0].clientX);
+        }, { passive: true });
+
+        wrap.insertBefore(svg, tooltip);
+        state.lastChartRender = { range: state.rangeDays, count: pts.length };
+      }
+
+      function updateStats(high, highDate, low, lowDate, avg, count, diff, pct, startDate) {
+        document.getElementById('statHigh').textContent = fmtRate(high);
+        document.getElementById('statHighDate').textContent = highDate;
+        document.getElementById('statLow').textContent = fmtRate(low);
+        document.getElementById('statLowDate').textContent = lowDate;
+        document.getElementById('statAvg').textContent = fmtRate(avg);
+        document.getElementById('statCount').textContent = `${count} 筆真實資料`;
+        const chEl = document.getElementById('statChange');
+        chEl.textContent = `${diff >= 0 ? '▲ +' : '▼ '}${diff.toFixed(4)}`;
+        chEl.className = 'stat-val tabular ' + (diff < 0 ? 'delta-down' : diff > 0 ? 'delta-up' : '');
+        document.getElementById('statPct').textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%（自 ${startDate}）`;
+      }
+
+      function renderCommonFx() {
+        const fxGrid = document.getElementById('fxGrid');
+        const mode = state.mode;
+        const items = ['USD', 'JPY', 'EUR'];
+        fxGrid.innerHTML = items.map((code) => {
+          const item = state.currencies[code];
+          const buy = mode === 'cash' ? item.cashBuy : item.spotBuy;
+          const sell = mode === 'cash' ? item.cashSell : item.spotSell;
+          return `
+            <div class="fx-card">
+              <div class="fx-top">
+                <span class="fx-flag">${item.flag}</span>
+                <div>
+                  <span class="fx-name">${escapeHtml(item.name)}</span>
+                  <span class="fx-code">${code}</span>
+                </div>
+              </div>
+              <div class="fx-prices">
+                <div>
+                  <div class="fx-price-label">${mode === 'cash' ? '現金買入' : '即期買入'}</div>
+                  <div class="fx-price-val buy tabular" style="color:var(--buy);">${fmtRate(buy)}</div>
+                </div>
+                <div>
+                  <div class="fx-price-label">${mode === 'cash' ? '現金賣出' : '即期賣出'}</div>
+                  <div class="fx-price-val sell tabular" style="color:var(--sell);">${fmtRate(sell)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('fxSubtitle').textContent = `來源：臺灣銀行（${state.botSourceLabel}）· 目前顯示${mode === 'cash' ? '現金' : '即期'}牌價`;
+      }
+
+      function renderBanksTable() {
+        const { rows } = getEnrichedBanks();
+        const quotedCount = rows.filter((r) => r.buy || r.sell).length;
+        const outlierCount = rows.filter((r) => r.isOutlier).length;
+
+        const subEl = document.getElementById('banksSubtitle');
+        if (state.otherSourceLabel) {
+          subEl.textContent = `已載入 ${rows.length} 家銀行（${quotedCount} 家有${state.mode === 'cash' ? '現金' : '即期'}報價）· 來源：比率網 FindRate（臺灣銀行 004 優先採用官方基準）` + (outlierCount ? ` · 偵測到 ${outlierCount} 家異常` : '');
+        } else {
+          subEl.textContent = `基準模式：${rows.length} 家銀行（${quotedCount} 家有${state.mode === 'cash' ? '現金' : '即期'}報價）· 連線 GAS 後自動抓回比率網全部銀行`;
+        }
+
+        document.getElementById('bankSort').value = state.sortBy;
+        document.getElementById('onlyQuotedBtn').classList.toggle('on', state.onlyQuoted);
+        document.getElementById('hideOutlierBtn').classList.toggle('on', state.hideOutliers);
+
+        const q = state.searchQuery.trim().toLowerCase();
+        let filtered = rows.filter((r) => {
+          if (state.onlyQuoted && !r.buy && !r.sell) return false;
+          if (state.hideOutliers && r.isOutlier) return false;
+          if (q && !(r.name.toLowerCase().includes(q) || (r.code || '').toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (state.sortBy === 'default') {
+            if (a.isBot && !b.isBot) return -1;
+            if (!a.isBot && b.isBot) return 1;
+            // 有報價優先，接著依代碼
+            const ah = (a.buy || a.sell) ? 1 : 0;
+            const bh = (b.buy || b.sell) ? 1 : 0;
+            if (ah !== bh) return bh - ah;
+            if (a.isOutlier !== b.isOutlier) return a.isOutlier ? -1 : 1; // 讓異常顯眼可見提醒使用者
+            return (a.name || '').localeCompare(b.name || '', 'zh-Hant');
+          }
+          if (state.sortBy === 'buyDesc') {
+            if (a.isOutlier !== b.isOutlier) return a.isOutlier ? 1 : -1;
+            return (b.buy ?? -1) - (a.buy ?? -1);
+          }
+          if (state.sortBy === 'sellAsc') {
+            if (a.isOutlier !== b.isOutlier) return a.isOutlier ? 1 : -1;
+            return (a.sell ?? 9999) - (b.sell ?? 9999);
+          }
+          if (state.sortBy === 'midAsc') {
+            if (a.isOutlier !== b.isOutlier) return a.isOutlier ? 1 : -1;
+            return (a.mid ?? 9999) - (b.mid ?? 9999);
+          }
+          if (state.sortBy === 'codeAsc') {
+            return String(a.code || '999').localeCompare(String(b.code || '999'));
+          }
+          return 0;
+        });
+
+        const tbody = document.getElementById('bankTableBody');
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:28px;">找不到符合條件的銀行報價</td></tr>`;
+          return;
+        }
+
+        const html = [];
+        for (const r of filtered) {
+          const isExp = state.expandedBankKey === r.key;
+          const rowCls = ['bank-row'];
+          if (r.isBot) rowCls.push('bot-row');
+          if (r.isOutlier) rowCls.push('outlier-row');
+
+          const badges = [];
+          if (r.isBot) badges.push(`<span class="badge badge-bot">${escapeHtml(r.source)}</span>`);
+          else if (/FindRate/i.test(r.source)) badges.push(`<span class="badge badge-findrate">${escapeHtml(r.source)}</span>`);
+          else badges.push(`<span class="badge badge-base">${escapeHtml(r.source)}</span>`);
+
+          if (r.isOutlier) {
+            badges.push(`<span class="badge badge-outlier" title="偏離市場中位數 ${r.devPct.toFixed(2)}%">數據異常／可能過舊</span>`);
+          } else {
+            if (r.isBestBuy) badges.push(`<span class="badge badge-best-buy">最優買入</span>`);
+            if (r.isBestSell) badges.push(`<span class="badge badge-best-sell">最優賣出</span>`);
+          }
+
+          html.push(`
+            <tr class="${rowCls.join(' ')}" data-bank-key="${escapeHtml(r.key)}">
+              <td>
+                <div class="bank-cell">
+                  <span class="bank-name">${escapeHtml(r.name)}</span>
+                  ${r.code ? `<span class="bank-code tabular">${escapeHtml(r.code)}</span>` : ''}
+                  ${badges.join('')}
+                </div>
+              </td>
+              <td class="num tabular">
+                ${r.buy ? `<span class="cell-rate buy">${fmtRate(r.buy)}</span>` : `<span class="cell-rate muted">—</span>`}
+              </td>
+              <td class="num tabular">
+                ${r.sell ? `<span class="cell-rate sell">${fmtRate(r.sell)}</span>` : `<span class="cell-rate muted">—</span>`}
+              </td>
+              <td class="num tabular">
+                <div class="cell-mid">${r.mid ? fmtRate(r.mid) : '—'}</div>
+                <div class="cell-time">${escapeHtml(r.time || '—')}</div>
+              </td>
+            </tr>
+          `);
+
+          if (isExp) {
+            const cSpread = (r.cashBuy && r.cashSell) ? (r.cashSell - r.cashBuy).toFixed(4) : '—';
+            const sSpread = (r.spotBuy && r.spotSell) ? (r.spotSell - r.spotBuy).toFixed(4) : '—';
+            html.push(`
+              <tr class="detail-row">
+                <td colspan="4">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-item-label">現金匯率（買入 / 賣出）</div>
+                      <div class="detail-item-val tabular">${fmtRate(r.cashBuy)} / ${fmtRate(r.cashSell)}</div>
+                      <div class="cell-time tabular">價差 ${cSpread}</div>
+                    </div>
+                    <div>
+                      <div class="detail-item-label">即期匯率（買入 / 賣出）</div>
+                      <div class="detail-item-val tabular">${fmtRate(r.spotBuy)} / ${fmtRate(r.spotSell)}</div>
+                      <div class="cell-time tabular">價差 ${sSpread}</div>
+                    </div>
+                    <div>
+                      <div class="detail-item-label">偏離中位數</div>
+                      <div class="detail-item-val tabular" style="color:${r.isOutlier ? 'var(--warn)' : 'var(--text)'};">
+                        ${r.mid ? `${r.devPct >= 0 ? '+' : ''}${r.devPct.toFixed(2)}%` : '—'}
+                      </div>
+                      <div class="cell-time">${r.isOutlier ? '已自動排除於排行與試算' : '屬正常報價區間'}</div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+                      <button class="btn btn-primary" type="button" data-calc-bank="${escapeHtml(r.key)}">以此銀行試算 →</button>
+                      <a class="ext-link" href="https://www.findrate.tw/CNY/" target="_blank" rel="noopener noreferrer">FindRate ↗</a>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            `);
+          }
+        }
+
+        tbody.innerHTML = html.join('');
+        tbody.querySelectorAll('tr.bank-row').forEach((tr) => {
+          tr.addEventListener('click', () => {
+            const key = tr.dataset.bankKey;
+            state.expandedBankKey = state.expandedBankKey === key ? null : key;
+            renderBanksTable();
+          });
+        });
+        tbody.querySelectorAll('[data-calc-bank]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.highlightBankKey = btn.dataset.calcBank;
+            state.activeTab = 'calc';
+            renderAll();
+          });
+        });
+      }
+
+      function renderCalculator() {
+        document.querySelectorAll('[data-dir]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.dir === state.calcDir);
+        });
+
+        const isTwdToCny = state.calcDir === 'twd2cny';
+        const presets = isTwdToCny ? [10000, 30000, 50000, 100000, 200000] : [1000, 5000, 10000, 20000, 50000];
+        const prefix = isTwdToCny ? 'NT$' : '¥';
+        const presetsEl = document.getElementById('calcPresets');
+        presetsEl.innerHTML = presets.map((v) =>
+          `<button class="range-btn tabular ${state.calcAmount === v ? 'active' : ''}" type="button" data-preset="${v}">${prefix} ${fmtMoney(v)}</button>`
+        ).join('');
+        presetsEl.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.calcAmount = Number(btn.dataset.preset);
+            document.getElementById('calcAmount').value = state.calcAmount;
+            renderCalculator();
+          });
+        });
+
+        document.getElementById('calcColResult').textContent = isTwdToCny ? '可換得人民幣 (CNY)' : '可換回台幣 (TWD)';
+
+        const { rows } = getEnrichedBanks();
+        const outliers = rows.filter((r) => r.isOutlier && (isTwdToCny ? r.sell : r.buy));
+        const valid = rows
+          .filter((r) => !r.isOutlier && Number.isFinite(isTwdToCny ? r.sell : r.buy))
+          .map((r) => {
+            const rate = isTwdToCny ? r.sell : r.buy;
+            const outAmt = isTwdToCny ? (state.calcAmount / rate) : (state.calcAmount * rate);
+            return Object.assign({}, r, { rate, outAmt });
+          });
+
+        valid.sort((a, b) => b.outAmt - a.outAmt);
+
+        const notice = document.getElementById('calcNotice');
+        if (outliers.length) {
+          notice.className = 'notice-bar warn';
+          const names = outliers.map((o) => `${o.name}${o.code ? ' ' + o.code : ''} (${fmtRate(isTwdToCny ? o.sell : o.buy)})`).join('、');
+          notice.textContent = `已自動排除 ${outliers.length} 家數據異常／可能過舊的銀行：${names}（偏離市場中位數超過 3%）。`;
+        } else if (!valid.length) {
+          notice.className = 'notice-bar warn';
+          notice.textContent = '目前模式尚無可用的銀行牌價，請切換匯率類型或先連線 GAS。';
+        } else {
+          notice.className = 'notice-bar ok';
+          notice.textContent = `已比較 ${valid.length} 家有效銀行報價（使用${state.mode === 'cash' ? '現金' : '即期'}${isTwdToCny ? '賣出價' : '買入價'}）。`;
+        }
+
+        const top3El = document.getElementById('top3Grid');
+        const outUnit = isTwdToCny ? '¥ ' : 'NT$ ';
+        const outDec = isTwdToCny ? 2 : 0;
+        const worst = valid.length ? valid[valid.length - 1] : null;
+        const best = valid.length ? valid[0] : null;
+
+        top3El.innerHTML = valid.slice(0, 3).map((r, i) => {
+          const advantage = worst ? (r.outAmt - worst.outAmt) : 0;
+          return `
+            <div class="top3-card ${i === 0 ? 'rank-1' : ''}">
+              <div class="rank-badge">${i === 0 ? '🏆 第 1 名（最優）' : `第 ${i + 1} 名`}</div>
+              <div class="top3-bank">${escapeHtml(r.name)} <span class="bank-code tabular">${escapeHtml(r.code)}</span></div>
+              <div class="top3-result tabular">${outUnit}${fmtMoney(r.outAmt, outDec)}</div>
+              <div class="top3-meta tabular">適用匯率：${fmtRate(r.rate)} · ${escapeHtml(r.source)}</div>
+              <div class="top3-save tabular">${advantage > 0 ? `比最後一名多換 ${outUnit}${fmtMoney(advantage, outDec)}` : '目前唯一或並列最優'}</div>
+            </div>
+          `;
+        }).join('');
+
+        const tbody = document.getElementById('calcTableBody');
+        tbody.innerHTML = valid.map((r, idx) => {
+          const diff = best ? (r.outAmt - best.outAmt) : 0;
+          const isHL = state.highlightBankKey === r.key;
+          return `
+            <tr class="bank-row ${r.isBot ? 'bot-row' : ''}" style="${isHL ? 'outline:2px solid var(--accent);outline-offset:-2px;' : ''}">
+              <td>
+                <div class="bank-cell">
+                  <span class="bank-code tabular" style="min-width:22px;">#${idx + 1}</span>
+                  <span class="bank-name">${escapeHtml(r.name)}</span>
+                  ${r.code ? `<span class="bank-code tabular">${escapeHtml(r.code)}</span>` : ''}
+                  ${isHL ? `<span class="badge badge-findrate">已選取</span>` : ''}
+                  ${r.isBot ? `<span class="badge badge-bot">${escapeHtml(r.source)}</span>` : ''}
+                </div>
+              </td>
+              <td class="num tabular" style="font-weight:700;color:${isTwdToCny ? 'var(--sell)' : 'var(--buy)'};">${fmtRate(r.rate)}</td>
+              <td class="num tabular" style="font-weight:700;">${outUnit}${fmtMoney(r.outAmt, outDec)}</td>
+              <td class="num tabular" style="color:${idx === 0 ? 'var(--green)' : 'var(--text-secondary)'};">
+                ${idx === 0 ? '最優' : `${outUnit}${fmtMoney(diff, outDec)}`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderDiagnostics() {
+        const grid = document.getElementById('diagGrid');
+        const items = [
+          { label: '臺灣銀行 / HaoRate', val: state.connected ? state.botSourceLabel : '未連線' },
+          { label: '銀行總家數', val: `${state.banks.length} 家` },
+          { label: '台銀 6 個月日線', val: `${state.botHistory6m.length} 筆` },
+          { label: 'Yahoo 6 個月日線', val: `${state.marketHistory6m.length} 筆` },
+          { label: 'Yahoo 10 年週線', val: `${state.marketHistory10y.length} 筆` },
+          { label: 'JSON 鍵名', val: state.rawTopKeys.length ? state.rawTopKeys.join(', ') : '尚無' }
+        ];
+        grid.innerHTML = items.map((it) => `
+          <div class="diag-item">
+            <div class="diag-label">${escapeHtml(it.label)}</div>
+            <div class="diag-val tabular">${escapeHtml(it.val)}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderTabsAndMode();
+        renderOverviewHero();
+        renderChart();
+        renderCommonFx();
+        renderBanksTable();
+        renderCalculator();
+        renderDiagnostics();
+      }
+
+      // ============================================================
+      // Networking (GAS Fetch)
+      // ============================================================
+      function validateGasUrl(url) {
+        const u = String(url || '').trim();
+        if (!u) return { ok: false, msg: '請輸入 Google Apps Script 網頁應用程式網址。' };
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?.*)?$/.test(u)) {
+          return { ok: false, msg: '網址格式不正確：請確認開頭為 https://script.google.com/macros/s/ 且結尾為 /exec（不要貼到 Library 網址）。' };
+        }
+        return { ok: true, url: u };
+      }
+
+      async function fetchGasData(url, { silent = false } = {}) {
+        const check = validateGasUrl(url);
+        if (!check.ok) {
+          if (!silent) showModalFeedback('warn', check.msg);
+          return false;
+        }
+
+        state.isLoading = true;
+        renderHeader();
+        if (!silent) showModalFeedback('ok', '正在連線抓取真實牌價與歷史走勢…');
+
+        try {
+          const sep = check.url.includes('?') ? '&' : '?';
+          const reqUrl = `${check.url}${sep}_t=${Date.now()}`;
+          const res = await fetch(reqUrl, {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP 錯誤狀態碼：${res.status}`);
+          }
+          const rawText = await res.text();
+          let json;
+          try {
+            json = JSON.parse(rawText);
+          } catch (_) {
+            throw new Error('回傳非 JSON（可能權限未設為「所有人」，或網址不是 /exec）。');
+          }
+
+          applyGasPayload(json, true);
+          state.gasUrl = check.url;
+          state.countdownSec = REFRESH_INTERVAL_SEC;
+          try { localStorage.setItem(STORAGE_KEYS.gasUrl, check.url); } catch (_) {}
+          savePrefs();
+          renderAll();
+
+          if (!silent) {
+            const msg = state.otherSourceLabel
+              ? `連線成功！已同步 ${state.botSourceLabel}、${state.otherSourceLabel} 與歷史走勢。`
+              : `連線成功！已載入真實歷史資料（${state.botSourceLabel}）。`;
+            showModalFeedback('ok', '✅ ' + msg);
+          }
+          showToast('匯率與歷史資料已更新');
+          return true;
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          if (!silent) {
+            showModalFeedback('warn', `❌ 連線失敗：${msg}`);
+          } else {
+            showToast('背景更新失敗：' + msg, 3200);
+          }
+          return false;
+        } finally {
+          state.isLoading = false;
+          renderHeader();
+        }
+      }
+
+      // ============================================================
+      // Local Taiwan Bank CSV Import
+      // ============================================================
+      function handleCsvFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || '').replace(/^\uFEFF/, '');
+            const lines = text.split(/\r?\n/).filter((l) => l.trim());
+            if (lines.length < 2) throw new Error('CSV 內容過短');
+
+            const nextCurrencies = cloneObj(state.currencies);
+            let hitCount = 0;
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+              const code = cols[0];
+              if (['CNY', 'USD', 'JPY', 'EUR'].includes(code) && cols.length >= 14) {
+                const cashBuy = parseNum(cols[2]);
+                const spotBuy = parseNum(cols[3]);
+                const cashSell = parseNum(cols[12]);
+                const spotSell = parseNum(cols[13]);
+                if (cashBuy !== null) nextCurrencies[code].cashBuy = cashBuy;
+                if (spotBuy !== null) nextCurrencies[code].spotBuy = spotBuy;
+                if (cashSell !== null) nextCurrencies[code].cashSell = cashSell;
+                if (spotSell !== null) nextCurrencies[code].spotSell = spotSell;
+                hitCount++;
+              }
+            }
+            if (!hitCount) throw new Error('未找到 CNY / USD / JPY / EUR 欄位，請確認是否為臺灣銀行官網下載之 CSV');
+
+            state.currencies = nextCurrencies;
+            const nowStr = formatIsoToDisplay(new Date().toISOString());
+            state.csvImportedAt = nowStr;
+            state.botSourceLabel = '匯入台銀 CSV';
+            state.banks = state.banks.map((b) => {
+              if (b.code === '004') {
+                return Object.assign({}, b, {
+                  cashBuy: nextCurrencies.CNY.cashBuy,
+                  cashSell: nextCurrencies.CNY.cashSell,
+                  spotBuy: nextCurrencies.CNY.spotBuy,
+                  spotSell: nextCurrencies.CNY.spotSell,
+                  time: nowStr,
+                  source: '匯入台銀 CSV',
+                  isBot: true
+                });
+              }
+              return b;
+            });
+
+            try {
+              localStorage.setItem(STORAGE_KEYS.csvOverride, JSON.stringify({
+                importedAt: nowStr,
+                currencies: nextCurrencies
+              }));
+            } catch (_) {}
+
+            renderAll();
+            showToast(`已成功匯入臺灣銀行 CSV（更新 ${hitCount} 種幣別）`);
+          } catch (e) {
+            showToast('匯入失敗：' + (e.message || e), 3500);
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      // ============================================================
+      // Modal & Preferences Helpers
+      // ============================================================
+      function showModalFeedback(type, text) {
+        const el = document.getElementById('modalFeedback');
+        el.style.display = 'block';
+        el.className = 'notice-bar ' + (type === 'ok' ? 'ok' : 'warn');
+        el.textContent = text;
+      }
+
+      function openSettingsModal() {
+        document.getElementById('gasUrlInput').value = state.gasUrl;
+        document.getElementById('modalFeedback').style.display = 'none';
+        renderDiagnostics();
+        document.getElementById('settingsModal').classList.add('open');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify({
+            activeTab: state.activeTab,
+            mode: state.mode,
+            rangeDays: state.rangeDays,
+            onlyQuoted: state.onlyQuoted,
+            hideOutliers: state.hideOutliers
+          }));
+        } catch (_) {}
+      }
+
+      function loadInitialState() {
+        // 1) Load UI prefs
+        try {
+          const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.prefs) || 'null');
+          if (prefs) {
+            if (['overview', 'banks', 'calc'].includes(prefs.activeTab)) state.activeTab = prefs.activeTab;
+            if (['cash', 'spot'].includes(prefs.mode)) state.mode = prefs.mode;
+            if ([7, 30, 90, 180, 365, 1095, 1825, 3650].includes(prefs.rangeDays)) state.rangeDays = prefs.rangeDays;
+            if (typeof prefs.onlyQuoted === 'boolean') state.onlyQuoted = prefs.onlyQuoted;
+            if (typeof prefs.hideOutliers === 'boolean') state.hideOutliers = prefs.hideOutliers;
+          }
+        } catch (_) {}
+
+        // 2) Restore cached GAS data
+        try {
+          const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.cache) || 'null');
+          if (cached && cached.payload) {
+            applyGasPayload(cached.payload, false);
+            state.lastFetchedMs = Number(cached.savedAtMs) || 0;
+          }
+        } catch (_) {}
+
+        // 3) Restore CSV override if newer
+        try {
+          const csv = JSON.parse(localStorage.getItem(STORAGE_KEYS.csvOverride) || 'null');
+          if (csv && csv.currencies && csv.importedAt) {
+            state.csvImportedAt = csv.importedAt;
+            if (!state.connected) {
+              state.currencies = csv.currencies;
+              state.botSourceLabel = '匯入台銀 CSV';
+              state.banks = state.banks.map((b) => b.code === '004' ? Object.assign({}, b, {
+                cashBuy: csv.currencies.CNY.cashBuy,
+                cashSell: csv.currencies.CNY.cashSell,
+                spotBuy: csv.currencies.CNY.spotBuy,
+                spotSell: csv.currencies.CNY.spotSell,
+                time: csv.importedAt,
+                source: '匯入台銀 CSV'
+              }) : b);
+            }
+          }
+        } catch (_) {}
+
+        // 4) Determine GAS URL: ?gas= param > localStorage > DEFAULT_GAS_URL
+        const params = new URLSearchParams(window.location.search);
+        const paramGas = params.get('gas');
+        if (paramGas && validateGasUrl(paramGas).ok) {
+          state.gasUrl = paramGas.trim();
+          try { localStorage.setItem(STORAGE_KEYS.gasUrl, state.gasUrl); } catch (_) {}
+        } else {
+          let storedGas = '';
+          try { storedGas = localStorage.getItem(STORAGE_KEYS.gasUrl) || ''; } catch (_) {}
+          state.gasUrl = storedGas || DEFAULT_GAS_URL || '';
+        }
+      }
+
+      // ============================================================
+      // Bind Events & Bootstrap
+      // ============================================================
+      function bindEvents() {
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            savePrefs();
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('[data-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.mode;
+            savePrefs();
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('.range-btn[data-range]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.rangeDays = Number(btn.dataset.range);
+            savePrefs();
+            renderChart();
+          });
+        });
+
+        document.getElementById('gotoBanksBtn').addEventListener('click', () => {
+          state.activeTab = 'banks';
+          savePrefs();
+          renderAll();
+        });
+
+        document.getElementById('bankSearch').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderBanksTable();
+        });
+
+        document.getElementById('bankSort').addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          renderBanksTable();
+        });
+
+        document.querySelectorAll('[data-sort-col]').forEach((th) => {
+          th.addEventListener('click', () => {
+            state.sortBy = th.dataset.sortCol;
+            renderBanksTable();
+          });
+        });
+
+        document.getElementById('onlyQuotedBtn').addEventListener('click', () => {
+          state.onlyQuoted = !state.onlyQuoted;
+          savePrefs();
+          renderBanksTable();
+        });
+
+        document.getElementById('hideOutlierBtn').addEventListener('click', () => {
+          state.hideOutliers = !state.hideOutliers;
+          savePrefs();
+          renderBanksTable();
+        });
+
+        document.getElementById('calcAmount').addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          state.calcAmount = Number.isFinite(val) && val >= 0 ? val : 0;
+          renderCalculator();
+        });
+
+        document.querySelectorAll('[data-dir]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.calcDir = btn.dataset.dir;
+            renderCalculator();
+          });
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+          if (!state.gasUrl) {
+            openSettingsModal();
+            showModalFeedback('warn', '請先貼上您的 GAS /exec 網址後再更新。');
+            return;
+          }
+          fetchGasData(state.gasUrl, { silent: true });
+        });
+
+        document.getElementById('countdownBtn').addEventListener('click', () => {
+          state.autoRefreshPaused = !state.autoRefreshPaused;
+          renderHeader();
+          showToast(state.autoRefreshPaused ? '已暫停每小時自動更新' : '已恢復每小時自動更新');
+        });
+
+        document.getElementById('importCsvBtn').addEventListener('click', () => {
+          document.getElementById('csvFileInput').click();
+        });
+
+        document.getElementById('csvFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleCsvFile(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+        document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+        document.getElementById('settingsModal').addEventListener('click', (e) => {
+          if (e.target.id === 'settingsModal') closeSettingsModal();
+        });
+
+        document.getElementById('saveGasBtn').addEventListener('click', () => {
+          const url = document.getElementById('gasUrlInput').value.trim();
+          fetchGasData(url, { silent: false });
+        });
+
+        document.getElementById('copyShareLinkBtn').addEventListener('click', async () => {
+          const url = document.getElementById('gasUrlInput').value.trim() || state.gasUrl;
+          const check = validateGasUrl(url);
+          if (!check.ok) {
+            showModalFeedback('warn', '請先輸入有效的 /exec 網址才能產生跨裝置連結。');
+            return;
+          }
+          const shareUrl = `${window.location.origin}${window.location.pathname}?gas=${encodeURIComponent(check.url)}`;
+          const ok = await copyTextToClipboard(shareUrl);
+          showToast(ok ? '已複製含 API 設定的連結！在手機/iPad 開啟即可自動帶入' : '複製失敗，請手動複製網址');
+        });
+
+        document.getElementById('resetGasBtn').addEventListener('click', () => {
+          try {
+            localStorage.removeItem(STORAGE_KEYS.gasUrl);
+            localStorage.removeItem(STORAGE_KEYS.cache);
+            localStorage.removeItem(STORAGE_KEYS.csvOverride);
+          } catch (_) {}
+          state.gasUrl = DEFAULT_GAS_URL || '';
+          state.connected = false;
+          state.csvImportedAt = '';
+          state.botSourceLabel = '台銀官網基準';
+          state.otherSourceLabel = '';
+          state.currencies = cloneObj(BASELINE_BOT_CURRENCIES);
+          state.banks = cloneObj(BASELINE_BANKS);
+          state.botHistory6m = [];
+          state.marketHistory6m = [];
+          state.marketHistory10y = [];
+          state.rawTopKeys = [];
+          state.lastFetchedMs = 0;
+          document.getElementById('gasUrlInput').value = state.gasUrl;
+          showModalFeedback(
+            'ok',
+            DEFAULT_GAS_URL
+              ? '已清除本機快取與自訂網址，並恢復為內建預設 GAS 網址（可點「測試並儲存連線」立即重新抓取）。'
+              : '已清除本機儲存的 GAS 設定與快取，回復至基準模式。'
+          );
+          renderAll();
+        });
+
+        document.getElementById('copyCodeGsBtn').addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const ok = await copyTextToClipboard(FALLBACK_CODE_GS);
+          showToast(ok ? '已複製備用 Code.gs 到剪貼簿' : '複製失敗，請手動全選程式碼複製');
+        });
+
+        // Wake-up auto refresh (Safari suspends setInterval in background)
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.gasUrl && !state.autoRefreshPaused && !state.isLoading) {
+            const elapsedSec = Math.floor((Date.now() - state.lastFetchedMs) / 1000);
+            if (!state.lastFetchedMs || elapsedSec >= REFRESH_INTERVAL_SEC) {
+              fetchGasData(state.gasUrl, { silent: true });
+            } else {
+              state.countdownSec = Math.max(1, REFRESH_INTERVAL_SEC - elapsedSec);
+              renderHeader();
+            }
+          }
+        });
+
+        // Responsive SVG resize
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(() => {
+            if (state.activeTab === 'overview') renderChart();
+          });
+          ro.observe(document.getElementById('chartWrap'));
+        } else {
+          window.addEventListener('resize', () => {
+            if (state.activeTab === 'overview') renderChart();
+          });
+        }
+      }
+
+      // Countdown tick (every 1s)
+      function startTimer() {
+        setInterval(() => {
+          if (state.autoRefreshPaused || state.isLoading || !state.gasUrl) return;
+          state.countdownSec -= 1;
+          if (state.countdownSec <= 0) {
+            state.countdownSec = REFRESH_INTERVAL_SEC;
+            fetchGasData(state.gasUrl, { silent: true });
+          } else {
+            const mm = String(Math.floor(state.countdownSec / 60)).padStart(2, '0');
+            const ss = String(state.countdownSec % 60).padStart(2, '0');
+            const el = document.getElementById('countdownText');
+            if (el) el.textContent = `${mm}:${ss}`;
+          }
+        }, 1000);
+      }
+
+      // Init
+      document.getElementById('codeGsPreview').textContent = FALLBACK_CODE_GS;
+      loadInitialState();
+      bindEvents();
+      renderAll();
+      startTimer();
+
+      // Auto fetch immediately on load if GAS URL exists and cache is missing or older than 55 min
+      if (state.gasUrl) {
+        const ageSec = state.lastFetchedMs ? Math.floor((Date.now() - state.lastFetchedMs) / 1000) : Infinity;
+        if (ageSec >= REFRESH_INTERVAL_SEC - 300) {
+          fetchGasData(state.gasUrl, { silent: true });
+        } else {
+          state.countdownSec = Math.max(1, REFRESH_INTERVAL_SEC - ageSec);
+          renderHeader();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
